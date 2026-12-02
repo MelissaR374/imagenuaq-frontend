@@ -450,7 +450,7 @@ function Users({ admin, canChangeRole }) {
           </select>
           {editando && (
             <p className="user-form-hint">
-              Las áreas a las que pertenece se cambian en «Áreas y usuarios».
+              Las áreas a las que pertenece se cambian en «Áreas».
             </p>
           )}
         </div>

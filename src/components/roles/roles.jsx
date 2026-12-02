@@ -28,7 +28,7 @@ const GROUP_NAMES = {
   task: "Tareas",
   schema: "Formatos",
   spreadsheet: "Excel",
-  area: "Áreas y usuarios",
+  area: "Áreas",
   finance: "Finanzas",
   absence: "Ausencias",
   availability: "Disponibilidad",

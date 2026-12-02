@@ -107,7 +107,7 @@
 .sidebar-menu {
     display: flex;
     flex-direction: column;
-    gap: 26px;
+    gap: 18px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -129,13 +129,57 @@
 ========================= */
 
 .sidebar-section-title {
-    margin: 0 0 7px 8px;
-    font-size: 14px;
-    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    width: 100%;
+    margin: 0 0 4px;
+    padding: 4px 8px;
+
+    border: 0;
+    border-radius: 4px;
+
+    background: transparent;
     color: var(--sidebar-text-muted);
-    letter-spacing: 0.7px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: var(--size-caps);
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-align: left;
-    transition: color 0.3s ease;
+
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.sidebar-section-title:hover {
+    color: var(--sidebar-text);
+}
+
+.sidebar-section-title:focus-visible {
+    outline: 2px solid var(--accent-line);
+    outline-offset: 1px;
+}
+
+.sidebar-section-name {
+    flex: 1;
+}
+
+.sidebar-section-count {
+    padding: 0 6px;
+
+    border-radius: 8px;
+
+    background: var(--sidebar-hover);
+
+    font-size: var(--size-caps);
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.sidebar-section-chevron {
+    font-size: 16px;
 }
 
 
@@ -146,7 +190,7 @@
 .sidebar-section-items {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 2px;
 }
 
 .sidebar-item {
@@ -161,7 +205,7 @@
     gap: 8px;
     padding: 0 8px;
     font-family: "Poppins", sans-serif;
-    font-size: 12px;
+    font-size: var(--size-body);
     font-weight: 400;
     text-align: left;
     cursor: pointer;
@@ -181,7 +225,86 @@
 
 .sidebar-item.active {
     background-color: var(--sidebar-hover);
-    color: var(--sidebar-text)
+    color: var(--sidebar-text);
+    font-weight: 500;
+    box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.sidebar-item.active .sidebar-item-icon {
+    color: var(--brand-line);
+}
+
+.sidebar-item:focus-visible {
+    outline: 2px solid var(--accent-line);
+    outline-offset: -2px;
+}
+
+
+/* =========================
+   FILTRO (Ctrl K)
+========================= */
+
+.sidebar-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    margin: 0 0 14px;
+    padding: 0 8px;
+
+    border-radius: 6px;
+
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text-muted);
+}
+
+.sidebar-search:focus-within {
+    box-shadow: 0 0 0 2px var(--accent-line);
+}
+
+.sidebar-search-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+}
+
+.sidebar-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 0;
+
+    border: 0;
+
+    background: transparent;
+    color: var(--sidebar-text);
+
+    font-family: "Poppins", sans-serif;
+    font-size: var(--size-body);
+
+    outline: none;
+}
+
+.sidebar-search input::placeholder {
+    color: var(--sidebar-text-muted);
+}
+
+.sidebar-search-key {
+    padding: 0 4px;
+
+    border: 1px solid var(--sidebar-border);
+    border-radius: 3px;
+
+    font-family: "Poppins", sans-serif;
+    font-size: var(--size-caps);
+    white-space: nowrap;
+}
+
+.sidebar-empty {
+    margin: 0;
+    padding: 0 8px;
+
+    color: var(--sidebar-text-muted);
+
+    font-size: var(--size-small);
 }
 
 
@@ -376,7 +499,6 @@
     outline: 2px solid var(--accent-line);
     outline-offset: 1px;
 }
-
 
 
 /* =========================

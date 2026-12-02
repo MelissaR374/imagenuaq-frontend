@@ -168,6 +168,46 @@
   min-width: 0;
 }
 
+.main-group {
+  margin: 0 0 2px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.main-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  margin: 0 0 6px;
+  padding: 2px 0;
+
+  border: 0;
+
+  background: transparent;
+  color: var(--accent);
+
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.main-back:hover {
+  text-decoration: underline;
+}
+
+.main-back:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+
 .main-title {
   margin: 0;
 

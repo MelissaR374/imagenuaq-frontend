@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+// La barra lateral: las pestañas del modo abierto en secciones que se pliegan, un filtro para ir a
+// una pestaña por su nombre (Ctrl K), el contador de avisos sin leer y la persona con su salida.
+import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import * as api from "../../api/client.js";
 import { API_URL } from "../../config.js";
 import { roleName } from "../shared/format.js";
 import "./sidebar.css";
-import { menuSections, itemVisible, leerOrden, ordenar } from "./menu.js";
-import { MdLogout, MdMenu, MdMenuOpen } from "react-icons/md";
+import { menuSections, itemVisible, leerOrden, ordenar, descripciones } from "./menu.js";
+import { MdChevronRight, MdExpandMore, MdLogout, MdMenu, MdMenuOpen, MdSearch } from "react-icons/md";
 
 /** Si el menú quedó contraído la última vez en este navegador. */
 function leerCerrada() {
@@ -16,7 +18,24 @@ function leerCerrada() {
   }
 }
 
+/**
+ * Las secciones que quedaron plegadas en este navegador. La primera vez, las que el menú marca con
+ * `folded`.
+ */
+function leerPlegadas() {
+  const deInicio = menuSections.filter((section) => section.folded).map((section) => section.title);
+  try {
+    const guardadas = JSON.parse(localStorage.getItem("menuPlegadas"));
+    return Array.isArray(guardadas) ? guardadas : deInicio;
+  } catch {
+    return deInicio;
+  }
+}
 
+/** Un texto sin acentos y en minúsculas, para que «facturacion» encuentre «Facturación». */
+function sinAcentos(texto) {
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
 
 /**
  * `foto` es el object URL de la foto de perfil, o null para mostrar las iniciales. Qué elementos
@@ -29,6 +48,40 @@ function Sidebar({ usuario, foto = null, role = "admin", permisos = [], activeIt
   const [sinLeer, setSinLeer] = useState(0);
   const [orden, setOrden] = useState(leerOrden);
   const [arrastrando, setArrastrando] = useState(null);
+  const [plegadas, setPlegadas] = useState(leerPlegadas);
+  const [filtro, setFiltro] = useState("");
+  const campoFiltro = useRef(null);
+
+  /** Pliega o despliega una sección y lo recuerda en este navegador. */
+  function alternarSeccion(titulo) {
+    const nuevas = plegadas.includes(titulo)
+      ? plegadas.filter((una) => una !== titulo)
+      : [...plegadas, titulo];
+    setPlegadas(nuevas);
+    try {
+      localStorage.setItem("menuPlegadas", JSON.stringify(nuevas));
+    } catch {
+      return;
+    }
+  }
+
+  /** Abre una pestaña desde el menú y limpia el filtro. */
+  function ir(etiqueta) {
+    setFiltro("");
+    if (onNavigate) onNavigate(etiqueta);
+  }
+
+  useEffect(() => {
+    function alTeclear(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setIsClosed(false);
+        requestAnimationFrame(() => campoFiltro.current?.focus());
+      }
+    }
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  }, []);
 
   /** Contrae o abre el menú y lo recuerda en este navegador. */
   function alternarCerrada(cerrada) {
@@ -136,10 +189,38 @@ function Sidebar({ usuario, foto = null, role = "admin", permisos = [], activeIt
       </div>
       
 
-      <nav className="sidebar-menu">
+      {isClosed ? null : (
+        <label className="sidebar-search">
+          <MdSearch className="sidebar-search-icon" aria-hidden="true" />
+          <input
+            ref={campoFiltro}
+            type="search"
+            value={filtro}
+            onChange={(event) => setFiltro(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setFiltro("");
+              if (event.key === "Enter") {
+                const primera = document.querySelector(".sidebar-menu .sidebar-item");
+                if (primera) ir(primera.dataset.label);
+              }
+            }}
+            placeholder="Ir a una pantalla"
+            aria-label="Ir a una pantalla por su nombre"
+            autoComplete="off"
+          />
+          <kbd className="sidebar-search-key">Ctrl K</kbd>
+        </label>
+      )}
+
+      <nav className="sidebar-menu" aria-label="Menú">
         {secciones.map((section, sectionIndex) => {
+          const buscado = sinAcentos(filtro.trim());
           const visibleItems = ordenar(
-            section.items.filter((item) => itemVisible(item, role, permisos)),
+            section.items.filter(
+              (item) =>
+                itemVisible(item, role, permisos) &&
+                (buscado === "" || sinAcentos(item.label).includes(buscado)),
+            ),
             orden,
           );
           const etiquetas = visibleItems.map((item) => item.label);
@@ -148,56 +229,90 @@ function Sidebar({ usuario, foto = null, role = "admin", permisos = [], activeIt
             return null;
           }
 
+          const plegada =
+            section.title !== null &&
+            buscado === "" &&
+            !isClosed &&
+            plegadas.includes(section.title) &&
+            !etiquetas.includes(activeItem);
+
           return (
             <div className="sidebar-section" key={sectionIndex}>
-              {section.title && (
-                <p className="sidebar-section-title">{section.title}</p>
+              {section.title && !isClosed ? (
+                <button
+                  className="sidebar-section-title"
+                  type="button"
+                  aria-expanded={!plegada}
+                  onClick={() => alternarSeccion(section.title)}
+                >
+                  <span className="sidebar-section-name">{section.title}</span>
+                  {plegada ? <span className="sidebar-section-count">{visibleItems.length}</span> : null}
+                  {plegada ? (
+                    <MdChevronRight className="sidebar-section-chevron" aria-hidden="true" />
+                  ) : (
+                    <MdExpandMore className="sidebar-section-chevron" aria-hidden="true" />
+                  )}
+                </button>
+              ) : null}
+
+              {plegada ? null : (
+                <div className="sidebar-section-items">
+                  {visibleItems.map((item, indice) => {
+                    const Icon = item.icon;
+
+                    const isActive = activeItem === item.label;
+
+                    return (
+                      <button
+                        key={item.label}
+                        data-label={item.label}
+                        className={`sidebar-item ${isActive ? "active" : ""} ${arrastrando === item.label ? "dragging" : ""}`}
+                        title={descripciones[item.label] ?? item.label}
+                        aria-current={isActive ? "page" : undefined}
+                        draggable={buscado === ""}
+                        onDragStart={() => setArrastrando(item.label)}
+                        onDragEnd={() => setArrastrando(null)}
+                        onDragOver={(e) => {
+                          if (etiquetas.includes(arrastrando)) e.preventDefault();
+                        }}
+                        onDrop={() => mover(visibleItems, etiquetas.indexOf(arrastrando), indice)}
+                        onKeyDown={(e) => {
+                          if (!e.altKey) return;
+                          if (e.key === "ArrowUp") mover(visibleItems, indice, indice - 1);
+                          if (e.key === "ArrowDown") mover(visibleItems, indice, indice + 1);
+                        }}
+                        onClick={() => ir(item.label)}
+                      >
+                        <Icon className="sidebar-item-icon" />
+
+                        <span className="sidebar-item-label">{item.label}</span>
+
+                        {item.label === "Notificaciones" && sinLeer > 0 && (
+                          <span
+                            className="notification-badge"
+                            aria-label={`${sinLeer} notificaciones sin leer`}
+                          >
+                            {sinLeer > 99 ? "99+" : sinLeer}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
-
-              <div className="sidebar-section-items">
-                {visibleItems.map((item, indice) => {
-                  const Icon = item.icon;
-
-                  const isActive = activeItem === item.label;
-
-                  return (
-                    <button
-                      key={item.label}
-                      className={`sidebar-item ${isActive ? "active" : ""} ${arrastrando === item.label ? "dragging" : ""}`}
-                      title="Arrastra para reordenar (o Alt + ↑/↓)"
-                      draggable
-                      onDragStart={() => setArrastrando(item.label)}
-                      onDragEnd={() => setArrastrando(null)}
-                      onDragOver={(e) => {
-                        if (etiquetas.includes(arrastrando)) e.preventDefault();
-                      }}
-                      onDrop={() => mover(visibleItems, etiquetas.indexOf(arrastrando), indice)}
-                      onKeyDown={(e) => {
-                        if (!e.altKey) return;
-                        if (e.key === "ArrowUp") mover(visibleItems, indice, indice - 1);
-                        if (e.key === "ArrowDown") mover(visibleItems, indice, indice + 1);
-                      }}
-                      onClick={() => onNavigate && onNavigate(item.label)}
-                    >
-                      <Icon className="sidebar-item-icon" />
-
-                      <span className="sidebar-item-label">{item.label}</span>
-
-                      {item.label === "Notificaciones" && sinLeer > 0 && (
-                        <span
-                          className="notification-badge"
-                          aria-label={`${sinLeer} notificaciones sin leer`}
-                        >
-                          {sinLeer > 99 ? "99+" : sinLeer}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           );
         })}
+        {filtro.trim() !== "" &&
+        !secciones.some((section) =>
+          section.items.some(
+            (item) =>
+              itemVisible(item, role, permisos) &&
+              sinAcentos(item.label).includes(sinAcentos(filtro.trim())),
+          ),
+        ) ? (
+          <p className="sidebar-empty">Ninguna pantalla se llama así.</p>
+        ) : null}
       </nav>
 
       <div className={`sidebar-user ${activeItem === "Mi perfil" ? "active" : ""}`}>

@@ -3,7 +3,7 @@
 // cuenta ya no exista. El interruptor del encabezado cambia entre Coordinación y Fotografía.
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { MdLightMode, MdDarkMode, MdBusiness, MdPhotoCamera } from "react-icons/md";
+import { MdLightMode, MdDarkMode, MdBusiness, MdPhotoCamera, MdArrowBack } from "react-icons/md";
 
 import Login from "./components/login/login.jsx";
 import Sidebar from "./components/sidebar/sidebar.jsx";
@@ -150,6 +150,8 @@ function Aplicacion() {
 
   const [etapaPorAbrir, setEtapaPorAbrir] = useState(null);
 
+  const [volverA, setVolverA] = useState(null);
+
   const [modoOscuro, setModoOscuro] = useState(() => {
     const savedTheme = localStorage.getItem("theme");
     if (savedTheme) {
@@ -276,24 +278,44 @@ function Aplicacion() {
   /** Cambia entre Coordinación y Fotografía, abriendo la primera pestaña del modo. */
   function cambiarModo(nuevo) {
     setModo(nuevo);
+    setVolverA(null);
     setPestana(nuevo === "fotografia" ? "Grupos" : null);
   }
 
   const puedeAbrirProyectos = canSee("Proyectos", rol, permisos);
+
+  /** Abre otra pestaña desde dentro de una pantalla y deja el camino de vuelta a la que estaba abierta. */
+  function saltarA(nombre) {
+    if (nombre !== activa) setVolverA(activa);
+    setPestana(nombre);
+  }
+
+  /** Vuelve a la pestaña desde la que se saltó. */
+  function volver() {
+    setProyectoPorAbrir(null);
+    setAreaPorAbrir(null);
+    setEtapaPorAbrir(null);
+    setPestana(volverA);
+    setVolverA(null);
+  }
 
   /** Lleva a «Proyectos» con ese proyecto ya abierto, desde una tarea o una etapa, y elige `etapaId` si viene. */
   function abrirProyecto(id, initialTab = "stages", etapaId = null) {
     setProyectoPorAbrir(id);
     setPestanaProyectoPorAbrir(initialTab);
     setEtapaPorAbrir(etapaId);
-    setPestana("Proyectos");
+    saltarA("Proyectos");
   }
 
   /** Lleva a «Por asignar» o a «Equipo» con esa área ya elegida, desde el panorama. */
   function abrirEnArea(nombre, areaId) {
     setAreaPorAbrir(areaId);
-    setPestana(nombre);
+    saltarA(nombre);
   }
+
+  const seccionActiva = (enFotos ? photoSections : menuSections).find((section) =>
+    section.items.some((item) => item.label === activa),
+  );
 
   /** Cambia el tema con un fundido de toda la página, para que nada cambie de golpe. */
   function cambiarTema() {
@@ -314,6 +336,7 @@ function Aplicacion() {
           setProyectoPorAbrir(null);
           setAreaPorAbrir(null);
           setEtapaPorAbrir(null);
+          setVolverA(null);
           setPestana(nombre);
         }}
         onLogout={cerrarSesion}
@@ -324,6 +347,13 @@ function Aplicacion() {
       <main className="main-content">
         <header className="main-header">
           <div className="main-header-text">
+            {volverA !== null && volverA !== activa ? (
+              <button className="main-back" type="button" onClick={volver}>
+                <MdArrowBack aria-hidden="true" />
+                Volver a {volverA}
+              </button>
+            ) : null}
+            {seccionActiva?.title ? <p className="main-group">{seccionActiva.title}</p> : null}
             <h1 className="main-title">{activa}</h1>
             {descripciones[activa] ? (
               <p className="main-description">{descripciones[activa]}</p>
@@ -372,7 +402,7 @@ function Aplicacion() {
           <Notifications
             onUnreadChange={actualizarContadorNotificaciones}
             onOpenProject={puedeAbrirProyectos ? abrirProyecto : null}
-            onOpenTab={setPestana}
+            onOpenTab={saltarA}
             puedeVerTareas={canSee("Mis tareas", rol, permisos)}
           />
         ) : activa === "Mi perfil" ? (
@@ -384,7 +414,7 @@ function Aplicacion() {
           />
         ) : activa === "Empleados" ? (
           <Users admin={usuario} canChangeRole={permisos.includes("user.role")} />
-        ) : activa === "Áreas y usuarios" ? (
+        ) : activa === "Áreas" ? (
           <Areas user={usuario} />
         ) : activa === "Roles y permisos" ? (
           <Roles />
@@ -411,7 +441,7 @@ function Aplicacion() {
         ) : activa === "Formatos de solicitud" ? (
           <Schemas />
         ) : activa === "Libros de Excel" ? (
-          <Spreadsheets onGo={setPestana} canWrite={permisos.includes("spreadsheet.write")} />
+          <Spreadsheets onGo={saltarA} canWrite={permisos.includes("spreadsheet.write")} />
         ) : activa === "Bandeja de solicitudes" ? (
           <Inbox
             canWrite={permisos.includes("request.write")}
