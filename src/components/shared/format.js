@@ -85,6 +85,23 @@ export function daysUntil(value) {
   return Math.round((new Date(year, month - 1, day) - today) / 86_400_000);
 }
 
+/**
+ * How long until a due date, the way every screen says it: "hoy", "mañana", "en 6 días" or
+ * "vencida hace 2 días".
+ *
+ * @param {string} value A date as YYYY-MM-DD, or a timestamp.
+ * @returns {{ text: string, late: boolean, today: boolean }}
+ */
+export function timeLeft(value) {
+  const days = daysUntil(value);
+  if (days === 0) return { text: "hoy", late: false, today: true };
+  if (days === 1) return { text: "mañana", late: false, today: false };
+  if (days < 0) {
+    return { text: `vencida hace ${-days} ${days === -1 ? "día" : "días"}`, late: true, today: false };
+  }
+  return { text: `en ${days} días`, late: false, today: false };
+}
+
 /** The seeded roles as a person reads them; a role coordination adds reads by its own name. */
 const ROLE_NAMES = {
   admin: "Coordinación",

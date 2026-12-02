@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import * as api from "../../api/client.js";
 import AreaTabs from "./areaTabs.jsx";
 import DueNote from "./dueNote.jsx";
+import UrgencyTag from "../shared/urgencyTag.jsx";
 import { thisWeek } from "./taskText.js";
 import "./tasks.css";
 
@@ -105,7 +106,7 @@ function Unassigned({ openAreaId = null, onOpenProject = null, onOpenTeam = null
               <tr>
                 <th>Etapa</th>
                 <th>Proyecto</th>
-                <th className="tasks-num">Urgencia</th>
+                <th>Urgencia</th>
                 <th>Entrega</th>
                 <th>Responsable</th>
               </tr>
@@ -127,7 +128,7 @@ function Unassigned({ openAreaId = null, onOpenProject = null, onOpenTeam = null
                     )}
                     <span className="tasks-meta">{item.projectTitle}</span>
                   </td>
-                  <td className="tasks-num">{item.priority}</td>
+                  <td><UrgencyTag priority={item.priority} /></td>
                   <td>
                     <DueNote dueOn={item.dueOn} />
                   </td>

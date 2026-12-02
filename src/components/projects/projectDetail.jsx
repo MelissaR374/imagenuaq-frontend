@@ -20,9 +20,11 @@
 import { useEffect, useState } from "react";
 
 import * as api from "../../api/client.js";
-import { shortDate, dayDate, daysBetween, daysUntil } from "../shared/format.js";
+import { shortDate, dayDate, daysBetween, timeLeft } from "../shared/format.js";
 import { nameOfKey } from "../shared/vocabulary.js";
 import Help from "../shared/help.jsx";
+import UrgencySelect from "../shared/urgencySelect.jsx";
+import UrgencyTag from "../shared/urgencyTag.jsx";
 import FieldInput from "../shared/fieldInput.jsx";
 import FolderBrowser from "../documents/folderBrowser.jsx";
 import StageModal from "../FlowDesigner/StageModal.jsx";
@@ -130,11 +132,9 @@ function valuesFrom(project) {
 /** The due date with what is left of it, or how long ago it passed. */
 function dueNote(dueOn, closed) {
   if (dueOn === null || dueOn === undefined) return { text: "Sin fecha de entrega", late: false };
-  const days = daysUntil(dueOn);
-  let left = `en ${days} d`;
-  if (days === 0) left = "hoy";
-  if (days < 0) left = `vencido hace ${-days} d`;
-  return { text: closed ? dayDate(dueOn) : `${dayDate(dueOn)} · ${left}`, late: !closed && days < 0 };
+  if (closed) return { text: dayDate(dueOn), late: false };
+  const left = timeLeft(dueOn);
+  return { text: `${left.text} · ${dayDate(dueOn)}`, late: left.late };
 }
 
 /** What belongs to whoever is looking, said in one sentence. */
@@ -255,9 +255,9 @@ function ProjectHead({
           <label className="project-field">
             <span className="project-label">
               Urgencia
-              <Help text="Un número: mayor es más urgente. La imprenta y la producción priorizan por urgencia, nunca por orden de llegada." />
+              <Help text="La imprenta y la producción atienden primero lo más urgente, nunca por orden de llegada." />
             </span>
-            <input type="number" value={header.priority} onChange={(event) => write("priority", event.target.value)} />
+            <UrgencySelect value={header.priority} onChange={(priority) => write("priority", String(priority))} />
           </label>
           <label className="project-field">
             <span className="project-label">Empieza</span>
@@ -310,7 +310,7 @@ function ProjectHead({
           </div>
           <div className="project-fact">
             <dt>Urgencia</dt>
-            <dd>{detail.priority}</dd>
+            <dd><UrgencyTag priority={detail.priority} /></dd>
           </div>
           <div className="project-fact">
             <dt>Costo</dt>

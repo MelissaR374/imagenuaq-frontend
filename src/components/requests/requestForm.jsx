@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import * as api from "../../api/client.js";
 import FieldInput from "../shared/fieldInput.jsx";
 import Help from "../shared/help.jsx";
+import UrgencySelect from "../shared/urgencySelect.jsx";
+import { DEFAULT_URGENCY } from "../shared/urgency.js";
 import TextBlock from "../shared/textBlock.jsx";
 import { SECTIONS, formatFields, isTextBlock } from "../shared/vocabulary.js";
 import RequesterInput from "./requesterInput.jsx";
@@ -29,7 +31,7 @@ function RequestForm({ areas, onCreada, onCancelar }) {
     title: "",
     requester: "",
     areaId: "",
-    priority: 0,
+    priority: DEFAULT_URGENCY,
     source: "manual",
   });
   const [values, setValores] = useState({});
@@ -168,12 +170,11 @@ function RequestForm({ areas, onCreada, onCancelar }) {
         <label className="request-form-field">
           <span className="request-form-label">
             Urgencia
-            <Help text="Un número: mayor es más urgente. La imprenta y la producción priorizan por urgencia, nunca por orden de llegada." />
+            <Help text="La imprenta y la producción atienden primero lo más urgente, nunca por orden de llegada." />
           </span>
-          <input
-            type="number"
+          <UrgencySelect
             value={header.priority}
-            onChange={(event) => setCabecera({ ...header, priority: event.target.value })}
+            onChange={(priority) => setCabecera({ ...header, priority })}
           />
         </label>
 

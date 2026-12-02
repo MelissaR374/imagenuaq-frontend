@@ -578,6 +578,11 @@
   font-weight: 600;
 }
 
+.tasks-due.is-today {
+  color: var(--warning);
+  font-weight: 600;
+}
+
 .tasks-assign {
   display: inline-flex;
   align-items: center;

@@ -24,6 +24,8 @@ import * as api from "../../api/client.js";
 import FieldInput from "../shared/fieldInput.jsx";
 import FlowDesigner from "../FlowDesigner/FlowDesigner.jsx";
 import Help from "../shared/help.jsx";
+import UrgencySelect from "../shared/urgencySelect.jsx";
+import UrgencyTag from "../shared/urgencyTag.jsx";
 import RequesterInput from "./requesterInput.jsx";
 import { saveBlob } from "../shared/download.js";
 import "./requestDetail.css";
@@ -709,15 +711,14 @@ function RequestDetail({ request, areas, canWrite, canConvert, onClose, onChange
             <label className={mark("priority", "request-detail-field")}>
               <span className="request-detail-label">
                 Urgencia
-                <Help text="Un número: mayor es más urgente. La imprenta y la producción priorizan por urgencia, nunca por orden de llegada." />
+                <Help text="La imprenta y la producción atienden primero lo más urgente, nunca por orden de llegada." />
               </span>
               {readOnly ? (
-                <p className="request-detail-value">{detail.priority}</p>
+                <p className="request-detail-value"><UrgencyTag priority={detail.priority} /></p>
               ) : (
-                <input
-                  type="number"
+                <UrgencySelect
                   value={draft.priority}
-                  onChange={(event) => write("priority", event.target.value)}
+                  onChange={(priority) => write("priority", String(priority))}
                 />
               )}
             </label>

@@ -16,7 +16,8 @@
 import { useEffect, useState } from "react";
 
 import * as api from "../../api/client.js";
-import { dayDate, daysUntil } from "../shared/format.js";
+import { dayDate, timeLeft } from "../shared/format.js";
+import UrgencyTag from "../shared/urgencyTag.jsx";
 import { vocabularyOf } from "../shared/vocabulary.js";
 import ProjectDetail from "./projectDetail.jsx";
 import ProjectForm from "./projectForm.jsx";
@@ -54,30 +55,24 @@ const NO_FILTERS = {
   sort: "priority",
 };
 
-/** The due date with what is left of it, or how long ago it passed. */
+/** The due date as the time until it, with the date itself underneath. A closed project shows only the date. */
 function DueDate({ dueOn, closed }) {
   if (dueOn === null || dueOn === undefined) {
     return <span className="projects-none">Sin fecha</span>;
   }
-
-  const days = daysUntil(dueOn);
-
-  let due = `en ${days} d`;
-  let className = "projects-due-note";
-  if (days === 0) {
-    due = "hoy";
-  } else if (days < 0) {
-    due = `vencido hace ${-days} d`;
-    className = "projects-due-note is-late";
-  }
   if (closed) {
-    due = "";
+    return <span className="projects-due-date">{dayDate(dueOn)}</span>;
   }
+
+  const left = timeLeft(dueOn);
+  let className = "projects-due-note";
+  if (left.late) className = "projects-due-note is-late";
+  else if (left.today) className = "projects-due-note is-today";
 
   return (
     <>
-      {dayDate(dueOn)}
-      {due === "" ? null : <span className={className}>{due}</span>}
+      <span className={className}>{left.text}</span>
+      <span className="projects-due-date">{dayDate(dueOn)}</span>
     </>
   );
 }
@@ -150,7 +145,7 @@ function ProjectRow({ project, onOpen }) {
         />
         {project.inClosure ? <span className="projects-closure">En ventana de cierre</span> : null}
       </td>
-      <td className="projects-num">{project.priority}</td>
+      <td><UrgencyTag priority={project.priority} /></td>
     </tr>
   );
 }
@@ -503,7 +498,7 @@ function Projects({ user, permissions = [], openId = null, initialTab = "stages"
               <th>Dónde va</th>
               <th>Estatus</th>
               <th>Entrega</th>
-              <th className="projects-num">Urgencia</th>
+              <th>Urgencia</th>
             </tr>
           </thead>
           <tbody>

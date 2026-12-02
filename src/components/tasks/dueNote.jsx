@@ -1,6 +1,6 @@
-// A due date as what is left of it ("en 9 d", "hoy", "vencido hace 2 d"), the way «Proyectos»
-// reads its Entrega column.
-import { dayDate, daysUntil } from "../shared/format.js";
+// A due date as the time until it ("en 6 días", "hoy", "vencida hace 2 días"), with the full date
+// on hover. Every screen that shows a stage's or a project's due date reads it this way.
+import { dayDate, timeLeft } from "../shared/format.js";
 
 /**
  * @param {{ dueOn: string | null }} props
@@ -8,14 +8,14 @@ import { dayDate, daysUntil } from "../shared/format.js";
 function DueNote({ dueOn }) {
   if (dueOn === null || dueOn === undefined) return <span className="tasks-none">Sin fecha</span>;
 
-  const days = daysUntil(dueOn);
-  let left = `en ${days} d`;
-  if (days === 0) left = "hoy";
-  if (days < 0) left = `vencido hace ${-days} d`;
+  const left = timeLeft(dueOn);
+  let className = "tasks-due";
+  if (left.late) className = "tasks-due is-late";
+  else if (left.today) className = "tasks-due is-today";
 
   return (
-    <span className={days < 0 ? "tasks-due is-late" : "tasks-due"} title={dayDate(dueOn)}>
-      {left}
+    <span className={className} title={`Entrega: ${dayDate(dueOn)}`}>
+      {left.text}
     </span>
   );
 }

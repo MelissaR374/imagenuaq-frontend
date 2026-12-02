@@ -22,6 +22,8 @@ import { Fragment, useEffect, useState } from "react";
 
 import * as api from "../../api/client.js";
 import Help from "../shared/help.jsx";
+import UrgencySelect from "../shared/urgencySelect.jsx";
+import { DEFAULT_URGENCY } from "../shared/urgency.js";
 import FieldInput from "../shared/fieldInput.jsx";
 import RequesterInput from "../requests/requesterInput.jsx";
 import "./projectForm.css";
@@ -40,7 +42,7 @@ function ProjectForm({ onCreated, onCancel }) {
     key: "",
     title: "",
     requester: "",
-    priority: 0,
+    priority: DEFAULT_URGENCY,
     hasCost: false,
     dueOn: "",
   });
@@ -239,12 +241,11 @@ function ProjectForm({ onCreated, onCancel }) {
         <label className="project-form-field">
           <span className="project-form-label">
             Urgencia
-            <Help text="Un número: mayor es más urgente. La imprenta y la producción priorizan por urgencia." />
+            <Help text="La imprenta y la producción atienden primero lo más urgente, nunca por orden de llegada." />
           </span>
-          <input
-            type="number"
+          <UrgencySelect
             value={header.priority}
-            onChange={(event) => setCabecera({ ...header, priority: event.target.value })}
+            onChange={(priority) => setCabecera({ ...header, priority })}
           />
         </label>
 

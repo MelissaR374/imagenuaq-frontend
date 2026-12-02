@@ -392,9 +392,23 @@
 .projects-due-note {
   display: block;
 
+  color: var(--text);
+
+  font-size: var(--size-small);
+}
+
+.projects-due-note.is-today {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.projects-due-date {
+  display: block;
+
   color: var(--text-muted);
 
   font-size: var(--size-caps);
+  font-variant-numeric: tabular-nums;
 }
 
 .projects-due-note.is-late {

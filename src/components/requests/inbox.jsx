@@ -24,6 +24,7 @@ import { Fragment, useEffect, useState } from "react";
 
 import * as api from "../../api/client.js";
 import { shortDate } from "../shared/format.js";
+import UrgencyTag from "../shared/urgencyTag.jsx";
 import RequestDetail from "./requestDetail.jsx";
 import RequestForm from "./requestForm.jsx";
 import "./inbox.css";
@@ -145,7 +146,7 @@ function RequestRow({ request, opened, withProject, onOpen }) {
         {SOURCES[request.source] ?? request.source}
         <span>{shortDate(request.createdAt)}</span>
       </td>
-      <td className="inbox-num">{request.priority}</td>
+      <td><UrgencyTag priority={request.priority} /></td>
       {withProject ? (
         <td>
           <NoValue value={request.projectKey} />
@@ -520,7 +521,7 @@ function Inbox({ canWrite, canConvert }) {
               <th>Área</th>
               <th>Estatus</th>
               <th>Llegó</th>
-              <th className="inbox-num">Urgencia</th>
+              <th>Urgencia</th>
               {withProject ? <th>Proyecto</th> : null}
             </tr>
           </thead>
