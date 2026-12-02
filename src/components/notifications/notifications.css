@@ -18,34 +18,10 @@
 .notifications-heading {
     display: flex;
     align-items: flex-end;
-    justify-content: space-between;
+    justify-content: flex-end;
 
     gap: 30px;
     margin-bottom: 18px;
-}
-
-
-.notifications-kicker {
-    display: block;
-
-    margin-bottom: 4px;
-
-    color: var(--text-muted);
-
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 1.2px;
-}
-
-
-.notifications-heading h1 {
-    margin: 0;
-
-    color: var(--text);
-
-    font-size: 25px;
-    font-weight: 600;
-    line-height: 1.2;
 }
 
 
@@ -232,7 +208,7 @@
 .notifications-filters span {
     margin-left: 3px;
 
-    font-size: 10px;
+    font-size: var(--size-caps);
     font-weight: 400;
 }
 
@@ -251,7 +227,7 @@
 
     color: var(--text-muted);
 
-    font-size: 9px;
+    font-size: var(--size-caps);
     font-weight: 600;
     letter-spacing: 0.8px;
 }
@@ -281,7 +257,6 @@
 
 .notification-item:hover {
     background-color: var(--surface-secondary);
-    cursor: pointer;
     transform: scale(1.05);
 }
 
@@ -317,17 +292,10 @@
 }
 
 
-/* Alerta */
+/* Ausencia */
 
-.notification-icon.alerta {
+.notification-icon.ausencia {
     color: #c37b35;
-}
-
-
-/* Mensaje */
-
-.notification-icon.mensaje {
-    color: #667d96;
 }
 
 
@@ -372,7 +340,7 @@
 
     color: var(--text);
 
-    font-size: 11px;
+    font-size: var(--size-body);
     font-weight: 600;
 
     line-height: 1.4;
@@ -382,9 +350,9 @@
 .notification-content p {
     margin: 2px 0 0;
 
-    color: var(--text-muted);
+    color: var(--text-secondary);
 
-    font-size: 9.5px;
+    font-size: var(--size-small);
 
     line-height: 1.45;
 }
@@ -396,14 +364,26 @@
 
 
 .unread-dot {
-    width: 5px;
-    height: 5px;
+    width: 10px;
+    height: 10px;
+    padding: 0;
 
     flex-shrink: 0;
 
+    border: 0;
     border-radius: 50%;
 
     background: #356fa8;
+    background-clip: content-box;
+    box-shadow: 0 0 0 6px transparent;
+
+    cursor: pointer;
+}
+
+.unread-dot:hover,
+.unread-dot:focus-visible {
+    box-shadow: 0 0 0 4px var(--accent-soft);
+    outline: none;
 }
 
 
@@ -423,7 +403,7 @@
     color: var(--accent);
 
     font-family: inherit;
-    font-size: 10px;
+    font-size: var(--size-caps);
     font-weight: 600;
 
     cursor: pointer;

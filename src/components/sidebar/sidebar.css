@@ -352,9 +352,31 @@
     transition: color 0.2s ease;
 }
 
-.logout-icon:hover {
+.logout-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background-color: var(--sidebar-hover);
+}
+
+.logout-button:hover .logout-icon {
     color: var(--sidebar-text);
 }
+
+.logout-button:focus-visible {
+    outline: 2px solid var(--accent-line);
+    outline-offset: 1px;
+}
+
 
 
 /* =========================
@@ -382,7 +404,7 @@
     display: none;
 }
 
-.sidebar.closed .logout-icon {
+.sidebar.closed .logout-button {
     display: none;
 }
 

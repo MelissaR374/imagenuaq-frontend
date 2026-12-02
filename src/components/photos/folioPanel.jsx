@@ -17,6 +17,7 @@ function FolioPanel({ folioId, canManage, onChange }) {
   const [previews, setPreviews] = useState({});
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [removingId, setRemovingId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +67,42 @@ function FolioPanel({ folioId, canManage, onChange }) {
       schoolId: next.schoolId ?? "",
     });
     setPayment({ packageId: next.packageId ?? "", cajaFolio: "", amount: "" });
+  }
+
+  /**
+   * "Quitar…" for one photo, and once pressed, the question before the file is deleted for good.
+   * A final photo says how many times the client already downloaded it.
+   */
+  function removeControl(file) {
+    if (removingId !== file.id) {
+      return (
+        <button className="photos-btn-link is-danger" type="button" onClick={() => setRemovingId(file.id)} disabled={busy}>
+          Quitar…
+        </button>
+      );
+    }
+    const downloaded = file.downloads > 0
+      ? ` El cliente ya la descargó ${file.downloads} ${file.downloads === 1 ? "vez" : "veces"}.`
+      : "";
+    return (
+      <span className="photos-confirm" role="alert">
+        Se borra para siempre.{downloaded}
+        <button
+          className="photos-btn-link is-danger"
+          type="button"
+          onClick={() => run(async () => {
+            await api.deletePhotoFile(file.id);
+            setRemovingId(null);
+          })}
+          disabled={busy}
+        >
+          Borrar la foto
+        </button>
+        <button className="photos-btn-link" type="button" onClick={() => setRemovingId(null)}>
+          Conservarla
+        </button>
+      </span>
+    );
   }
 
   async function run(action) {
@@ -228,11 +265,7 @@ function FolioPanel({ folioId, canManage, onChange }) {
               {previews[file.id] ? <img className="photo-tile-img" src={previews[file.id]} alt={file.name} /> : null}
               <span className="photo-tile-name">{file.name}</span>
               {file.selected ? <span className="photo-tile-badge">Elegida</span> : null}
-              {canManage ? (
-                <button className="photos-btn-link" type="button" onClick={() => run(() => api.deletePhotoFile(file.id))} disabled={busy}>
-                  Quitar
-                </button>
-              ) : null}
+              {canManage ? removeControl(file) : null}
             </li>
           ))}
         </ul>
@@ -255,11 +288,7 @@ function FolioPanel({ folioId, canManage, onChange }) {
               <button className="photos-btn-link" type="button" onClick={() => downloadOriginal(file)}>
                 Descargar
               </button>
-              {canManage ? (
-                <button className="photos-btn-link" type="button" onClick={() => run(() => api.deletePhotoFile(file.id))} disabled={busy}>
-                  Quitar
-                </button>
-              ) : null}
+              {canManage ? removeControl(file) : null}
             </li>
           ))}
         </ul>

@@ -20,6 +20,7 @@ function PantoneTable({ search }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(EMPTY_PANTONE);
+  const [deletingId, setDeletingId] = useState(null);
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -71,6 +72,7 @@ function PantoneTable({ search }) {
   async function handleDelete(id) {
     try {
       await api.deletePantone(id);
+      setDeletingId(null);
       setVersion((v) => v + 1);
     } catch (err) {
       setError(err.message);
@@ -118,8 +120,18 @@ function PantoneTable({ search }) {
                   )}
                 </td>
                 <td className="ptn-actions-cell">
-                  <button className="ptn-btn ptn-btn-small" onClick={() => openEdit(p)}><MdEdit /></button>
-                  <button className="ptn-btn ptn-btn-small ptn-btn-danger" onClick={() => handleDelete(p.id)}><MdDelete /></button>
+                  {deletingId === p.id ? (
+                    <span className="ptn-confirm" role="alert">
+                      ¿Eliminar el Pantone {p.pantoneCode}?
+                      <button className="ptn-btn ptn-btn-small ptn-btn-danger" onClick={() => handleDelete(p.id)}>Eliminar</button>
+                      <button className="ptn-btn ptn-btn-small" onClick={() => setDeletingId(null)}>Conservarlo</button>
+                    </span>
+                  ) : (
+                    <>
+                      <button className="ptn-btn ptn-btn-small" onClick={() => openEdit(p)} aria-label={`Editar el Pantone ${p.pantoneCode}`} title="Editar"><MdEdit /></button>
+                      <button className="ptn-btn ptn-btn-small ptn-btn-danger" onClick={() => setDeletingId(p.id)} aria-label={`Eliminar el Pantone ${p.pantoneCode}`} title="Eliminar"><MdDelete /></button>
+                    </>
+                  )}
                 </td>
               </tr>
             ))}

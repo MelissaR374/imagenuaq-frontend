@@ -36,6 +36,7 @@
 .ptn-btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 .ptn-btn-danger { border-color: var(--danger); color: var(--danger); }
 .ptn-btn-danger:hover:not(:disabled) { background: var(--danger-soft); }
+.ptn-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: var(--danger-soft); color: var(--text); font-size: var(--size-small); }
 
 .ptn-modal-backdrop {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4);

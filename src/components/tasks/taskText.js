@@ -2,10 +2,10 @@
 // days, and how a stage's state reads.
 import { isoDay as localDate } from "../shared/format.js";
 
-/** How a stage's state reads beside it; the same words as the project detail. */
+/** How a stage's state reads, the same words on every screen that shows one. */
 export const STAGE_STATUS_LABELS = {
-  pending: "Pendiente",
-  active: "Activa",
+  pending: "Por empezar",
+  active: "En curso",
   waiting_external: "En espera",
   done: "Concluida",
   cancelled: "Cancelada",

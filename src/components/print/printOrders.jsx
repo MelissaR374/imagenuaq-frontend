@@ -60,6 +60,7 @@ function PrintOrders({ canWrite, canCreate }) {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
   const [version, setVersion] = useState(0);
+  const [confirmingDelete, setConfirmingDelete] = useState(null);
 
   const [showCreate, setShowCreate] = useState(false);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
@@ -184,6 +185,7 @@ function PrintOrders({ canWrite, canCreate }) {
   async function handleDelete(orderId) {
     try {
       await api.deletePrintOrder(orderId);
+      setConfirmingDelete(null);
       setVersion((v) => v + 1);
     } catch (err) {
       setError(err.message);
@@ -238,7 +240,7 @@ function PrintOrders({ canWrite, canCreate }) {
       {error ? <p className="print-orders-error">{error}</p> : null}
       {orders === null ? <p className="print-orders-loading">Cargando...</p> : null}
       {orders && filtered.length === 0 ? (
-        <p className="print-orders-empty">Sin ordenes de impresion.</p>
+        <p className="print-orders-empty">Sin órdenes de impresión.</p>
       ) : null}
 
       {filtered.length > 0 ? (
@@ -285,7 +287,7 @@ function PrintOrders({ canWrite, canCreate }) {
                         className="po-btn po-btn-small"
                         onClick={() => changeStatus(o.id, "cancelled")}
                       >
-                        Cancelar
+                        Cancelar orden
                       </button>
                     </>
                   ) : null}
@@ -297,13 +299,31 @@ function PrintOrders({ canWrite, canCreate }) {
                       Completar
                     </button>
                   ) : null}
-                  {canWrite && o.status === "pending" ? (
+                  {canWrite && o.status === "pending" && confirmingDelete !== o.id ? (
                     <button
-                      className="po-btn po-btn-small po-btn-danger"
-                      onClick={() => handleDelete(o.id)}
+                      className="po-btn po-btn-small po-link-danger"
+                      onClick={() => setConfirmingDelete(o.id)}
                     >
-                      Eliminar
+                      Eliminar…
                     </button>
+                  ) : null}
+                  {confirmingDelete === o.id ? (
+                    <span className="po-confirm" role="alert">
+                      Se elimina {o.orderNumber} y no se puede recuperar. Si solo ya no se va a
+                      imprimir, mejor cancélala.
+                      <button
+                        className="po-btn po-btn-small po-btn-danger"
+                        onClick={() => handleDelete(o.id)}
+                      >
+                        Eliminar
+                      </button>
+                      <button
+                        className="po-btn po-btn-small"
+                        onClick={() => setConfirmingDelete(null)}
+                      >
+                        Conservarla
+                      </button>
+                    </span>
                   ) : null}
                 </td>
               </tr>

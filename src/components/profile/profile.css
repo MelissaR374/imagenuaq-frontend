@@ -50,13 +50,13 @@
 .profile-error,
 .profile-form-error {
     margin: 0;
-    font-size: 10px;
+    font-size: var(--size-body);
     color: #d9534f;
 }
 
 .profile-form-success {
     margin: 0;
-    font-size: 10px;
+    font-size: var(--size-body);
     color: #2e8b57;
 }
 
@@ -173,7 +173,7 @@
 .profile-picture-hint {
     flex-basis: 100%;
     margin: 0;
-    font-size: 10px;
+    font-size: var(--size-caps);
     line-height: 1.3;
     color: var(--text-muted);
 }

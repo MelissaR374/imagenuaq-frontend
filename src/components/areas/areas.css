@@ -245,7 +245,7 @@
   box-shadow: 0 0 0 1px var(--border);
   color: var(--text-secondary);
 
-  font-size: 10px;
+  font-size: var(--size-caps);
   font-weight: 600;
 }
 

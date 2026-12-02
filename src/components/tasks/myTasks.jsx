@@ -8,14 +8,8 @@ import * as api from "../../api/client.js";
 import { dayDate } from "../shared/format.js";
 import StageDelivery from "../projects/stageDelivery.jsx";
 import ReviewItem from "./reviewItem.jsx";
-import { thisWeek } from "./taskText.js";
+import { STAGE_STATUS_LABELS, thisWeek } from "./taskText.js";
 import "./tasks.css";
-
-const STAGE_STATES = {
-  pending: "Por empezar",
-  active: "En curso",
-  waiting_external: "En espera",
-};
 
 /**
  * @param {{ canReview?: boolean, onOpenProject?: ((projectId: number) => void) | null }} props
@@ -148,7 +142,7 @@ function MyTasks({ canReview = false, onOpenProject = null }) {
                     <span className="tasks-badge is-delivered">Entregada, espera visto bueno</span>
                   ) : (
                     <span className={`tasks-badge is-${stage.status}`}>
-                      {STAGE_STATES[stage.status] ?? stage.status}
+                      {STAGE_STATUS_LABELS[stage.status] ?? stage.status}
                     </span>
                   )}
                   <span className={late ? "tasks-meta is-late" : "tasks-meta"}>

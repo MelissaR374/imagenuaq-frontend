@@ -25,6 +25,12 @@
 .po-btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 .po-btn-danger { border-color: var(--danger); color: var(--danger); }
 .po-btn-danger:hover:not(:disabled) { background: var(--danger-soft); }
+.po-link-danger { border-color: transparent; background: transparent; color: var(--danger); }
+.po-confirm {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 6px 8px; border-radius: 6px; background: var(--danger-soft);
+  color: var(--text); font-size: var(--size-small);
+}
 
 .po-modal-backdrop {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4);

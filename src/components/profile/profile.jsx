@@ -171,10 +171,6 @@ function Profile({ usuario, foto, onActualizar, onFoto }) {
 
   return (
     <section className="profile">
-      <header className="profile-header">
-        <h1 className="profile-title">Mi perfil</h1>
-      </header>
-
       <p className="profile-error" role="alert">
         {error}
       </p>

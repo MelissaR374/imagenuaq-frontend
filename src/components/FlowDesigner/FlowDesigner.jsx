@@ -414,9 +414,7 @@ function FlowDesigner({ solicitud = null, onGuardado, onCerrar }) {
         <div className="flow-page">
             <header className="flow-header">
                 <div className="flow-heading">
-                    <h1 className="flow-title">
-                        {deSolicitud ? "Flujo de la solicitud" : "Diseño de flujos"}
-                    </h1>
+                    {deSolicitud ? <h2 className="flow-title">Flujo de la solicitud</h2> : null}
                     <span className="flow-eyebrow">
                         {deSolicitud
                             ? `${solicitud.folio} · ${solicitud.title}`

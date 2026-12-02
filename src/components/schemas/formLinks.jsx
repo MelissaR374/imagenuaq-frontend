@@ -16,6 +16,7 @@ function FormLinks({ format }) {
   const [copiedId, setCopiedId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [closingId, setClosingId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,6 +63,7 @@ function FormLinks({ format }) {
   function revoke(link) {
     run(async () => {
       await api.revokeFormLink(format.id, link.id);
+      setClosingId(null);
       setLinks((await api.listFormLinks(format.id)).links);
     });
   }
@@ -117,14 +119,26 @@ function FormLinks({ format }) {
                   {copiedId === link.id ? "Copiado" : "Copiar enlace"}
                 </button>
               ) : null}
-              <button
-                className="format-quiet is-danger"
-                type="button"
-                onClick={() => revoke(link)}
-                disabled={busy}
-              >
-                Cerrar
-              </button>
+              {closingId === link.id ? (
+                <span className="format-confirm">
+                  Quien ya tenga este enlace ya no podrá responder.
+                  <button className="format-btn" type="button" onClick={() => revoke(link)} disabled={busy}>
+                    Cerrar el enlace
+                  </button>
+                  <button className="format-quiet" type="button" onClick={() => setClosingId(null)}>
+                    Dejarlo abierto
+                  </button>
+                </span>
+              ) : (
+                <button
+                  className="format-quiet is-danger"
+                  type="button"
+                  onClick={() => setClosingId(link.id)}
+                  disabled={busy}
+                >
+                  Cerrar enlace…
+                </button>
+              )}
             </li>
           ))}
         </ul>

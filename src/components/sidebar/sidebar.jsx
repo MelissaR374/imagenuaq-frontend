@@ -5,7 +5,18 @@ import { API_URL } from "../../config.js";
 import { roleName } from "../shared/format.js";
 import "./sidebar.css";
 import { menuSections, itemVisible, leerOrden, ordenar } from "./menu.js";
-import { MdLogout, MdMenu } from "react-icons/md";
+import { MdLogout, MdMenu, MdMenuOpen } from "react-icons/md";
+
+/** Si el menú quedó contraído la última vez en este navegador. */
+function leerCerrada() {
+  try {
+    return localStorage.getItem("menuCerrado") === "1";
+  } catch {
+    return false;
+  }
+}
+
+
 
 /**
  * `foto` es el object URL de la foto de perfil, o null para mostrar las iniciales. Qué elementos
@@ -14,10 +25,20 @@ import { MdLogout, MdMenu } from "react-icons/md";
  */
 function Sidebar({ usuario, foto = null, role = "admin", permisos = [], activeItem = "Proyectos", onNavigate, onLogout, refrescoNotificaciones = 0, secciones = menuSections}) {
   
-  const [isClosed, setIsClosed] = useState(false);
+  const [isClosed, setIsClosed] = useState(leerCerrada);
   const [sinLeer, setSinLeer] = useState(0);
   const [orden, setOrden] = useState(leerOrden);
   const [arrastrando, setArrastrando] = useState(null);
+
+  /** Contrae o abre el menú y lo recuerda en este navegador. */
+  function alternarCerrada(cerrada) {
+    setIsClosed(cerrada);
+    try {
+      localStorage.setItem("menuCerrado", cerrada ? "1" : "0");
+    } catch {
+      return;
+    }
+  }
 
   /** Mueve la pestaña en `desde` a `hacia` dentro de `visibles` (una sección) y guarda el orden. */
   function mover(visibles, desde, hacia) {
@@ -102,9 +123,15 @@ function Sidebar({ usuario, foto = null, role = "admin", permisos = [], activeIt
         </div>
 
         <span className="brand-name">IMAGEN UAQ</span>
-        <button className = "sidebar-toggle"
-        onClick = {() => setIsClosed(!isClosed)}>
-          {isClosed ? <MdMenu /> : <MdMenu />}
+        <button
+          className="sidebar-toggle"
+          type="button"
+          onClick={() => alternarCerrada(!isClosed)}
+          aria-label={isClosed ? "Mostrar el menú" : "Ocultar el menú"}
+          aria-expanded={!isClosed}
+          title={isClosed ? "Mostrar el menú" : "Ocultar el menú"}
+        >
+          {isClosed ? <MdMenu /> : <MdMenuOpen />}
         </button>
       </div>
       
@@ -195,8 +222,15 @@ function Sidebar({ usuario, foto = null, role = "admin", permisos = [], activeIt
           </div>
         </button>
 
-        <MdLogout className="logout-icon" onClick={onLogout}
-        title="Cerrar Sesión"/>
+        <button
+          className="logout-button"
+          type="button"
+          onClick={onLogout}
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión"
+        >
+          <MdLogout className="logout-icon" aria-hidden="true" />
+        </button>
       </div>
     </aside>
   );

@@ -44,6 +44,18 @@ const TABS = [
 
 const EMPTY_DRAFT = { userId: "", absenceTypeId: "", startsAt: "", endsAt: "", reason: "" };
 
+/**
+ * Turns the server's "Exceeds available balance by N day(s)." (or hour(s)) into the Spanish
+ * sentence shown on the list. Other text comes back unchanged.
+ */
+function warningInSpanish(warning) {
+  const match = /Exceeds available balance by (\d+) (day|hour)/.exec(warning ?? "");
+  if (!match) return warning;
+  const amount = Number(match[1]);
+  const unit = match[2] === "day" ? (amount === 1 ? "día" : "días") : amount === 1 ? "hora" : "horas";
+  return `Se envió la solicitud, pero pasa por ${amount} ${unit} de lo disponible. Quien la apruebe lo verá.`;
+}
+
 /** The local calendar day of a timestamp, as a date input wants it. */
 function dayOf(timestamp) {
   const d = new Date(timestamp);
@@ -70,7 +82,7 @@ function Absences({ canDetail, canApprove, canWrite, canRequestOthers, canAdjust
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [createError, setCreateError] = useState(null);
-  const [createWarning, setCreateWarning] = useState(null);
+  const [notice, setNotice] = useState(null);
   const [absenceTypes, setAbsenceTypes] = useState([]);
   const [users, setUsers] = useState([]);
 
@@ -129,7 +141,7 @@ function Absences({ canDetail, canApprove, canWrite, canRequestOthers, canAdjust
     });
     setEditingId(absence.eventId);
     setCreateError(null);
-    setCreateWarning(null);
+    setNotice(null);
     setShowCreate(true);
   }
 
@@ -137,12 +149,12 @@ function Absences({ canDetail, canApprove, canWrite, canRequestOthers, canAdjust
     setEditingId(null);
     setDraft({ ...EMPTY_DRAFT, userId: String(userId) });
     setCreateError(null);
-    setCreateWarning(null);
+    setNotice(null);
     setShowCreate(true);
   }
 
   async function submitCreate() {
-    setCreateWarning(null);
+    setNotice(null);
     if (draft.startsAt && draft.endsAt && draft.endsAt < draft.startsAt) {
       setCreateError("La fecha final no puede ser anterior a la inicial.");
       return;
@@ -166,7 +178,7 @@ function Absences({ canDetail, canApprove, canWrite, canRequestOthers, canAdjust
         });
       } else {
         const res = await api.createAbsence(payload);
-        if (res.warning) setCreateWarning(res.warning);
+        if (res.warning) setNotice(warningInSpanish(res.warning));
       }
       setShowCreate(false);
       setDraft(EMPTY_DRAFT);
@@ -301,6 +313,14 @@ function Absences({ canDetail, canApprove, canWrite, canRequestOthers, canAdjust
 
           <Balances userId={userId} version={version} />
 
+          {notice && (
+            <p className="absences-warning" role="status">
+              {notice}
+              <button className="absences-btn absences-btn-small" type="button" onClick={() => setNotice(null)}>
+                Entendido
+              </button>
+            </p>
+          )}
           {error && <p className="absences-error">{error}</p>}
           {loading && <p className="absences-loading">Cargando…</p>}
 
@@ -566,8 +586,6 @@ function Absences({ canDetail, canApprove, canWrite, canRequestOthers, canAdjust
                 onChange={(e) => setDraft({ ...draft, reason: e.target.value })}
               />
             </label>
-
-            {createWarning && <p className="absences-warning">{createWarning}</p>}
 
             <div className="absences-modal-actions">
               <button

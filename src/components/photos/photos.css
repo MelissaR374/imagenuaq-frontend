@@ -251,6 +251,30 @@
   cursor: not-allowed;
 }
 
+.photos-btn-link.is-danger {
+  color: var(--danger);
+}
+
+.photos-btn-link.is-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.photos-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+
+  padding: 4px 8px;
+
+  border-radius: 6px;
+
+  background: var(--danger-soft);
+  color: var(--text);
+
+  font-size: var(--size-small);
+}
+
 .photos-btn:focus-visible,
 .photos-btn-link:focus-visible {
   outline: 2px solid var(--accent-line);

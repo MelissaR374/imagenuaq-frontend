@@ -1,25 +1,13 @@
-/*
- * TIPOS DE NOTIFICACIÓN
- * Estos son los tipos que debe manejar el frontend.
- * La API debería mandar:
- * 
- *   "alerta"
- *   "birthday"
- *   "mensaje"
- *   "proyecto"
- *   "generico"
- *
- * Si llega null, undefined, vacío o un tipo desconocido,
- * se utiliza "generico".
-*/
+// «Notificaciones»: el historial de avisos. El servidor manda tres tipos: "proyecto", "ausencia" y
+// "birthday" (orchestration/notifications.js). Cualquier otro se lee como "generico". Un aviso se
+// marca como leído al seguir su enlace o con su punto, nunca al pasar el ratón encima.
 import { useEffect, useMemo, useState } from "react";
 import {
   MdSearch,
-  MdWarningAmber,
-  MdMailOutline,
   MdFolderOpen,
   MdNotificationsNone,
   MdCake,
+  MdEventBusy,
 } from "react-icons/md";
 
 import * as api from "../../api/client.js";
@@ -27,23 +15,24 @@ import "./notifications.css";
 import { io } from "socket.io-client";
 import { API_URL } from "../../config.js";
 
+/** Los tipos que manda el servidor, con su icono y el nombre de su pestaña. */
 const TIPOS_NOTIFICACION = {
-  alerta: {
-    icono: MdWarningAmber,
-    clase: "alerta",
-    nombre: "Alertas",
-  },
-
-  mensaje: {
-    icono: MdMailOutline,
-    clase: "mensaje",
-    nombre: "Mensajes",
-  },
-
   proyecto: {
     icono: MdFolderOpen,
     clase: "proyecto",
     nombre: "Proyectos",
+  },
+
+  ausencia: {
+    icono: MdEventBusy,
+    clase: "ausencia",
+    nombre: "Ausencias",
+  },
+
+  birthday: {
+    icono: MdCake,
+    clase: "birthday",
+    nombre: "Cumpleaños",
   },
 
   generico: {
@@ -51,13 +40,16 @@ const TIPOS_NOTIFICACION = {
     clase: "generico",
     nombre: "Otros",
   },
-
-  birthday: {
-    icono: MdCake,
-    clase: "birthday",
-    nombre: "Birthdays",
-  },
 };
+
+/** Las pestañas de filtro: cada una corresponde a un tipo que de verdad llega. */
+const FILTROS = [
+  { clave: "todas", nombre: "Todas" },
+  { clave: "sin_leer", nombre: "Sin leer" },
+  { clave: "proyecto", nombre: "Proyectos" },
+  { clave: "ausencia", nombre: "Ausencias" },
+  { clave: "birthday", nombre: "Cumpleaños" },
+];
 
 /** Pasa una notificación tal como la manda la API a la forma que usa esta pantalla. */
 function adaptarNotificacion(notification) {
@@ -262,23 +254,15 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
     };
   }, []);
 
-  const totalNotificaciones = notificaciones.length;
   const totalSinLeer = notificaciones.filter((notificacion) => !notificacion.leida,).length;
-  const totalAlertas = notificaciones.filter(
-      (notificacion) =>
-      obtenerTipoNotificacion(notificacion.tipo) === "alerta",
-  ).length;
-  
-  const totalMensajes = notificaciones.filter(
-      (notificacion) =>
-      obtenerTipoNotificacion(notificacion.tipo) === "mensaje",
-  ).length;
-  
-  const totalProyectos = notificaciones.filter(
-      (notificacion) =>
-      obtenerTipoNotificacion(notificacion.tipo) === "proyecto",
-  ).length;
-  
+
+  /** Cuántos avisos caen en cada pestaña de `FILTROS`. */
+  function cuantos(clave) {
+    if (clave === "todas") return notificaciones.length;
+    if (clave === "sin_leer") return totalSinLeer;
+    return notificaciones.filter((notificacion) => obtenerTipoNotificacion(notificacion.tipo) === clave).length;
+  }
+
   const notificacionesFiltradas = useMemo(() => {
     return notificaciones.filter((notificacion) => {
       const tipo = obtenerTipoNotificacion(
@@ -293,9 +277,7 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
       
       if (filtro === "sin_leer") {
         coincideFiltro = !notificacion.leida;
-      } else if (
-        ["alerta", "mensaje", "proyecto", "generico"].includes(filtro,)
-      ){
+      } else if (filtro !== "todas") {
         coincideFiltro = tipo === filtro;
       }
       return coincideBusqueda && coincideFiltro;
@@ -355,13 +337,6 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
   return (
     <section className="notifications-page">
       <div className="notifications-heading">
-        <div>
-          <span className="notifications-kicker">
-            {totalSinLeer} SIN LEER
-          </span>
-          <h1>¿Qué hay de nuevo?</h1>
-        </div>
-        
         <div className="notifications-actions">
           <div className="notifications-search">
             <MdSearch />
@@ -385,59 +360,20 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
         </div>
       </div>
       
-      <div className="notifications-filters">
-        <button 
-          type="button" 
-          className={filtro === "todas" ? "active" : ""} 
-          onClick={() => setFiltro("todas")}
-        >
-          Todas 
-          <span>{totalNotificaciones}</span>
-        </button>
-        
-        <button
-          type="button"
-          className={
-              filtro === "sin_leer" ? "active" : ""
-          }
-          onClick={() => setFiltro("sin_leer")}
-        >
-          Sin leer 
-          <span>{totalSinLeer}</span>
-        </button>
-
-        <button
-          type="button"
-          className={
-              filtro === "alerta" ? "active" : ""
-          }
-          onClick={() => setFiltro("alerta")}
-        >
-          Alertas 
-          <span>{totalAlertas}</span>
-        </button>
-        
-        <button
-          type="button"
-          className={
-              filtro === "mensaje" ? "active" : ""
-          }
-          onClick={() => setFiltro("mensaje")}
-        >
-          Mensajes 
-          <span>{totalMensajes}</span>
-        </button>
-        
-        <button
-          type="button"
-          className={
-              filtro === "proyecto" ? "active" : ""
-          }
-          onClick={() => setFiltro("proyecto")}
-        >
-          Proyectos 
-          <span>{totalProyectos}</span>
-        </button>
+      <div className="notifications-filters" role="tablist">
+        {FILTROS.map((uno) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filtro === uno.clave}
+            className={filtro === uno.clave ? "active" : ""}
+            onClick={() => setFiltro(uno.clave)}
+            key={uno.clave}
+          >
+            {uno.nombre}
+            <span>{cuantos(uno.clave)}</span>
+          </button>
+        ))}
       </div>
       
       <div className="notifications-list">
@@ -483,9 +419,6 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
                       notificacion.leida ? "read" : "unread"
                     }`}
                     key={notificacion.id}
-                    onMouseEnter={() =>
-                      marcarComoLeida(notificacion.id)
-                    }
                   >
                     <div 
                       className={`notification-icon ${configuracion.clase}`}
@@ -498,9 +431,12 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
                         <h3>{notificacion.titulo}</h3>
 
                         {!notificacion.leida &&(
-                          <span
+                          <button
+                            type="button"
                             className="unread-dot"
-                            aria-label="Sin leer"  
+                            onClick={() => marcarComoLeida(notificacion.id)}
+                            aria-label={`Marcar «${notificacion.titulo}» como leída`}
+                            title="Marcar como leída"
                           />
                         )}
                       </div>
@@ -519,7 +455,10 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
                         <button
                           type="button"
                           className="notification-link"
-                          onClick={() => onOpenProject(notificacion.proyectoId, "stages", notificacion.etapaId)}
+                          onClick={() => {
+                            marcarComoLeida(notificacion.id);
+                            onOpenProject(notificacion.proyectoId, "stages", notificacion.etapaId);
+                          }}
                         >
                           {notificacion.etapaId != null ? "Ir a la etapa" : "Abrir proyecto"}
                         </button>
@@ -527,7 +466,10 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
                         <button
                           type="button"
                           className="notification-link"
-                          onClick={() => onOpenTab("Mis tareas")}
+                          onClick={() => {
+                            marcarComoLeida(notificacion.id);
+                            onOpenTab("Mis tareas");
+                          }}
                         >
                           Ir a mis tareas
                         </button>
@@ -535,7 +477,10 @@ function Notifications({onUnreadChange, onOpenProject, onOpenTab, puedeVerTareas
                         <button
                           type="button"
                           className="notification-link"
-                          onClick={() => onOpenTab("Ausencias")}
+                          onClick={() => {
+                            marcarComoLeida(notificacion.id);
+                            onOpenTab("Ausencias");
+                          }}
                         >
                           Ver ausencias
                         </button>

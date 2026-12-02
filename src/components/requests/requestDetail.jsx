@@ -937,12 +937,12 @@ function RequestDetail({ request, areas, canWrite, canConvert, onClose, onChange
           </div>
         ) : (
           <button
-            className="request-detail-btn is-danger"
+            className="request-detail-quiet is-danger"
             type="button"
             onClick={() => setConfirmandoBorrado(true)}
             disabled={busy}
           >
-            Eliminar
+            Eliminar solicitud…
           </button>
         )}
 

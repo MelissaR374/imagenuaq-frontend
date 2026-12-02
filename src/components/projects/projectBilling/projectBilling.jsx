@@ -759,14 +759,29 @@ function QuotesBlock({ zipButton, quotes, providers, canWrite, canCorrect, onCor
         <tbody>
           {creating === "quote" ? (
             <InlineForm colSpan={4} saving={saving} onSave={() => onCreate(draft)} onCancel={onCancel}>
-              <select value={draft.providerId} onChange={(e) => setDraft({ ...draft, providerId: e.target.value })}>
-                <option value="">Proveedor (opcional)</option>
-                {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
-              <input placeholder="Entidad" value={draft.entity} onChange={(e) => setDraft({ ...draft, entity: e.target.value })} />
-              <input placeholder="Monto *" type="number" required value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
-              <input placeholder="Descripción" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
-              <input type="file" onChange={(e) => setDraft({ ...draft, _file: e.target.files[0] ?? null })} />
+              <label className="project-billing-field">
+                <span>Proveedor</span>
+                <select value={draft.providerId} onChange={(e) => setDraft({ ...draft, providerId: e.target.value })}>
+                  <option value="">Opcional</option>
+                  {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </label>
+              <label className="project-billing-field">
+                <span>Entidad</span>
+                <input value={draft.entity} onChange={(e) => setDraft({ ...draft, entity: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Monto *</span>
+                <input type="number" required value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Descripción</span>
+                <input value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Archivo</span>
+                <input type="file" onChange={(e) => setDraft({ ...draft, _file: e.target.files[0] ?? null })} />
+              </label>
             </InlineForm>
           ) : null}
           {quotes.map((q) => {
@@ -774,13 +789,25 @@ function QuotesBlock({ zipButton, quotes, providers, canWrite, canCorrect, onCor
               const ed = editing.draft;
               return (
                 <InlineForm key={q.id} colSpan={4} saving={saving} onSave={() => onUpdate(q.id, ed)} onCancel={onCancel}>
-                  <select value={ed.providerId} onChange={(e) => setEditing({ ...editing, draft: { ...ed, providerId: e.target.value } })}>
-                    <option value="">Proveedor</option>
-                    {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  </select>
-                  <input placeholder="Entidad" value={ed.entity} onChange={(e) => setEditing({ ...editing, draft: { ...ed, entity: e.target.value } })} />
-                  <input placeholder="Monto *" type="number" value={ed.amount} onChange={(e) => setEditing({ ...editing, draft: { ...ed, amount: e.target.value } })} />
-                  <input placeholder="Descripción" value={ed.description} onChange={(e) => setEditing({ ...editing, draft: { ...ed, description: e.target.value } })} />
+                  <label className="project-billing-field">
+                    <span>Proveedor</span>
+                    <select value={ed.providerId} onChange={(e) => setEditing({ ...editing, draft: { ...ed, providerId: e.target.value } })}>
+                      <option value="">Opcional</option>
+                      {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Entidad</span>
+                    <input value={ed.entity} onChange={(e) => setEditing({ ...editing, draft: { ...ed, entity: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Monto *</span>
+                    <input type="number" value={ed.amount} onChange={(e) => setEditing({ ...editing, draft: { ...ed, amount: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Descripción</span>
+                    <input value={ed.description} onChange={(e) => setEditing({ ...editing, draft: { ...ed, description: e.target.value } })} />
+                  </label>
                 </InlineForm>
               );
             }
@@ -976,10 +1003,22 @@ function OficiosBlock({ zipButton, oficios, invoices, canWrite, onCorrect, creat
         <tbody>
           {creating === "oficio" ? (
             <InlineForm colSpan={4} saving={saving} onSave={() => onCreate(draft)} onCancel={onCancel}>
-              <input placeholder="Folio *" required value={draft.folio} onChange={(e) => setDraft({ ...draft, folio: e.target.value })} />
-              <input placeholder="Destinatario" value={draft.recipient} onChange={(e) => setDraft({ ...draft, recipient: e.target.value })} />
-              <input placeholder="Monto *" type="number" required value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
-              <input placeholder="Nota" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+              <label className="project-billing-field">
+                <span>Folio *</span>
+                <input required value={draft.folio} onChange={(e) => setDraft({ ...draft, folio: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Destinatario</span>
+                <input value={draft.recipient} onChange={(e) => setDraft({ ...draft, recipient: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Monto *</span>
+                <input type="number" required value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Nota</span>
+                <input value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+              </label>
               {invoices.length > 0 ? (
                 <fieldset className="project-billing-fieldset">
                   <legend>Facturas</legend>
@@ -1000,7 +1039,10 @@ function OficiosBlock({ zipButton, oficios, invoices, canWrite, onCorrect, creat
                   ))}
                 </fieldset>
               ) : null}
-              <input type="file" onChange={(e) => setDraft({ ...draft, _file: e.target.files[0] ?? null })} />
+              <label className="project-billing-field">
+                <span>Archivo</span>
+                <input type="file" onChange={(e) => setDraft({ ...draft, _file: e.target.files[0] ?? null })} />
+              </label>
             </InlineForm>
           ) : null}
           {oficios.map((o) => {
@@ -1008,10 +1050,22 @@ function OficiosBlock({ zipButton, oficios, invoices, canWrite, onCorrect, creat
               const ed = editing.draft;
               return (
                 <InlineForm key={o.id} colSpan={4} saving={saving} onSave={() => onUpdate(o.id, ed)} onCancel={onCancel}>
-                  <input placeholder="Folio" value={ed.folio} onChange={(e) => setEditing({ ...editing, draft: { ...ed, folio: e.target.value } })} />
-                  <input placeholder="Destinatario" value={ed.recipient} onChange={(e) => setEditing({ ...editing, draft: { ...ed, recipient: e.target.value } })} />
-                  <input placeholder="Monto *" type="number" value={ed.amount} onChange={(e) => setEditing({ ...editing, draft: { ...ed, amount: e.target.value } })} />
-                  <input placeholder="Nota" value={ed.note} onChange={(e) => setEditing({ ...editing, draft: { ...ed, note: e.target.value } })} />
+                  <label className="project-billing-field">
+                    <span>Folio</span>
+                    <input value={ed.folio} onChange={(e) => setEditing({ ...editing, draft: { ...ed, folio: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Destinatario</span>
+                    <input value={ed.recipient} onChange={(e) => setEditing({ ...editing, draft: { ...ed, recipient: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Monto *</span>
+                    <input type="number" value={ed.amount} onChange={(e) => setEditing({ ...editing, draft: { ...ed, amount: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Nota</span>
+                    <input value={ed.note} onChange={(e) => setEditing({ ...editing, draft: { ...ed, note: e.target.value } })} />
+                  </label>
                 </InlineForm>
               );
             }
@@ -1073,32 +1127,59 @@ function PaymentsBlock({ zipButton, payments, oficios, invoices, providers, canW
         <tbody>
           {creating === "payment" ? (
             <InlineForm colSpan={5} saving={saving} onSave={() => onCreate(draft)} onCancel={onCancel}>
-              <select value={draft.direction} onChange={(e) => setDraft({ ...draft, direction: e.target.value })}>
-                <option value="incoming">Ingreso (a un oficio)</option>
-                <option value="outgoing">Egreso (a una factura)</option>
-              </select>
-              <input placeholder="Monto *" type="number" required value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
-              {draft.direction === "incoming" ? (
-                <select value={draft.oficioId} onChange={(e) => setDraft({ ...draft, oficioId: e.target.value })}>
-                  <option value="">Oficio (opcional)</option>
-                  {oficios.map((o) => <option key={o.id} value={o.id}>{orDash(o.folio)} — {MXN.format(o.amount)}</option>)}
+              <label className="project-billing-field">
+                <span>Tipo de pago</span>
+                <select value={draft.direction} onChange={(e) => setDraft({ ...draft, direction: e.target.value })}>
+                  <option value="incoming">Ingreso (a un oficio)</option>
+                  <option value="outgoing">Egreso (a una factura)</option>
                 </select>
+              </label>
+              <label className="project-billing-field">
+                <span>Monto *</span>
+                <input type="number" required value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
+              </label>
+              {draft.direction === "incoming" ? (
+                <label className="project-billing-field">
+                  <span>Oficio</span>
+                  <select value={draft.oficioId} onChange={(e) => setDraft({ ...draft, oficioId: e.target.value })}>
+                    <option value="">Opcional</option>
+                    {oficios.map((o) => <option key={o.id} value={o.id}>{orDash(o.folio)} — {MXN.format(o.amount)}</option>)}
+                  </select>
+                </label>
               ) : (
                 <>
-                  <select value={draft.invoiceId} onChange={(e) => setDraft({ ...draft, invoiceId: e.target.value })}>
-                    <option value="">Factura (opcional)</option>
-                    {invoices.map((inv) => <option key={inv.id} value={inv.id}>{orDash(inv.invoiceFolio)} — {MXN.format(inv.amount)}</option>)}
-                  </select>
-                  <select value={draft.providerId} onChange={(e) => setDraft({ ...draft, providerId: e.target.value })}>
-                    <option value="">Proveedor (opcional)</option>
-                    {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                  </select>
+                  <label className="project-billing-field">
+                    <span>Factura</span>
+                    <select value={draft.invoiceId} onChange={(e) => setDraft({ ...draft, invoiceId: e.target.value })}>
+                      <option value="">Opcional</option>
+                      {invoices.map((inv) => <option key={inv.id} value={inv.id}>{orDash(inv.invoiceFolio)} — {MXN.format(inv.amount)}</option>)}
+                    </select>
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Proveedor</span>
+                    <select value={draft.providerId} onChange={(e) => setDraft({ ...draft, providerId: e.target.value })}>
+                      <option value="">Opcional</option>
+                      {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                  </label>
                 </>
               )}
-              <input type="date" value={draft.paidOn} onChange={(e) => setDraft({ ...draft, paidOn: e.target.value })} />
-              <input placeholder="Folio de seguimiento" value={draft.trackingFolio} onChange={(e) => setDraft({ ...draft, trackingFolio: e.target.value })} />
-              <input placeholder="Nota" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
-              <input type="file" onChange={(e) => setDraft({ ...draft, _file: e.target.files[0] ?? null })} />
+              <label className="project-billing-field">
+                <span>Fecha de pago</span>
+                <input type="date" value={draft.paidOn} onChange={(e) => setDraft({ ...draft, paidOn: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Folio de seguimiento</span>
+                <input value={draft.trackingFolio} onChange={(e) => setDraft({ ...draft, trackingFolio: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Nota</span>
+                <input value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Archivo</span>
+                <input type="file" onChange={(e) => setDraft({ ...draft, _file: e.target.files[0] ?? null })} />
+              </label>
             </InlineForm>
           ) : null}
           {payments.map((pay) => {
@@ -1106,10 +1187,22 @@ function PaymentsBlock({ zipButton, payments, oficios, invoices, providers, canW
               const ed = editing.draft;
               return (
                 <InlineForm key={pay.id} colSpan={5} saving={saving} onSave={() => onUpdate(pay.id, ed)} onCancel={onCancel}>
-                  <input placeholder="Monto *" type="number" value={ed.amount} onChange={(e) => setEditing({ ...editing, draft: { ...ed, amount: e.target.value } })} />
-                  <input type="date" value={ed.paidOn} onChange={(e) => setEditing({ ...editing, draft: { ...ed, paidOn: e.target.value } })} />
-                  <input placeholder="Folio de seguimiento" value={ed.trackingFolio} onChange={(e) => setEditing({ ...editing, draft: { ...ed, trackingFolio: e.target.value } })} />
-                  <input placeholder="Nota" value={ed.note} onChange={(e) => setEditing({ ...editing, draft: { ...ed, note: e.target.value } })} />
+                  <label className="project-billing-field">
+                    <span>Monto *</span>
+                    <input type="number" value={ed.amount} onChange={(e) => setEditing({ ...editing, draft: { ...ed, amount: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Fecha de pago</span>
+                    <input type="date" value={ed.paidOn} onChange={(e) => setEditing({ ...editing, draft: { ...ed, paidOn: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Folio de seguimiento</span>
+                    <input value={ed.trackingFolio} onChange={(e) => setEditing({ ...editing, draft: { ...ed, trackingFolio: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Nota</span>
+                    <input value={ed.note} onChange={(e) => setEditing({ ...editing, draft: { ...ed, note: e.target.value } })} />
+                  </label>
                 </InlineForm>
               );
             }
@@ -1172,15 +1265,33 @@ function ReceiptsBlock({ zipButton, receipts, quotes, canWrite, canCorrect, onCo
         <tbody>
           {creating === "receipt" ? (
             <InlineForm colSpan={5} saving={saving} onSave={() => onCreate(draft)} onCancel={onCancel}>
-              <select value={draft.quoteId} onChange={(e) => setDraft({ ...draft, quoteId: e.target.value })}>
-                <option value="">Cotización (opcional)</option>
-                {quotes.map((q) => <option key={q.id} value={q.id}>{orDash(q.providerName)} — {MXN.format(q.amount)}</option>)}
-              </select>
-              <input placeholder="Solicitante" value={draft.requester} onChange={(e) => setDraft({ ...draft, requester: e.target.value })} />
-              <input placeholder="Monto *" type="number" required value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
-              <input placeholder="Referencia" value={draft.reference} onChange={(e) => setDraft({ ...draft, reference: e.target.value })} />
-              <input placeholder="Concepto" value={draft.concept} onChange={(e) => setDraft({ ...draft, concept: e.target.value })} />
-              <input type="file" onChange={(e) => setDraft({ ...draft, _file: e.target.files[0] ?? null })} />
+              <label className="project-billing-field">
+                <span>Cotización</span>
+                <select value={draft.quoteId} onChange={(e) => setDraft({ ...draft, quoteId: e.target.value })}>
+                  <option value="">Opcional</option>
+                  {quotes.map((q) => <option key={q.id} value={q.id}>{orDash(q.providerName)} — {MXN.format(q.amount)}</option>)}
+                </select>
+              </label>
+              <label className="project-billing-field">
+                <span>Solicitante</span>
+                <input value={draft.requester} onChange={(e) => setDraft({ ...draft, requester: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Monto *</span>
+                <input type="number" required value={draft.amount} onChange={(e) => setDraft({ ...draft, amount: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Referencia</span>
+                <input value={draft.reference} onChange={(e) => setDraft({ ...draft, reference: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Concepto</span>
+                <input value={draft.concept} onChange={(e) => setDraft({ ...draft, concept: e.target.value })} />
+              </label>
+              <label className="project-billing-field">
+                <span>Archivo</span>
+                <input type="file" onChange={(e) => setDraft({ ...draft, _file: e.target.files[0] ?? null })} />
+              </label>
             </InlineForm>
           ) : null}
           {receipts.map((r) => {
@@ -1188,10 +1299,22 @@ function ReceiptsBlock({ zipButton, receipts, quotes, canWrite, canCorrect, onCo
               const ed = editing.draft;
               return (
                 <InlineForm key={r.id} colSpan={5} saving={saving} onSave={() => onUpdate(r.id, ed)} onCancel={onCancel}>
-                  <input placeholder="Solicitante" value={ed.requester} onChange={(e) => setEditing({ ...editing, draft: { ...ed, requester: e.target.value } })} />
-                  <input placeholder="Monto *" type="number" value={ed.amount} onChange={(e) => setEditing({ ...editing, draft: { ...ed, amount: e.target.value } })} />
-                  <input placeholder="Referencia" value={ed.reference} onChange={(e) => setEditing({ ...editing, draft: { ...ed, reference: e.target.value } })} />
-                  <input placeholder="Concepto" value={ed.concept} onChange={(e) => setEditing({ ...editing, draft: { ...ed, concept: e.target.value } })} />
+                  <label className="project-billing-field">
+                    <span>Solicitante</span>
+                    <input value={ed.requester} onChange={(e) => setEditing({ ...editing, draft: { ...ed, requester: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Monto *</span>
+                    <input type="number" value={ed.amount} onChange={(e) => setEditing({ ...editing, draft: { ...ed, amount: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Referencia</span>
+                    <input value={ed.reference} onChange={(e) => setEditing({ ...editing, draft: { ...ed, reference: e.target.value } })} />
+                  </label>
+                  <label className="project-billing-field">
+                    <span>Concepto</span>
+                    <input value={ed.concept} onChange={(e) => setEditing({ ...editing, draft: { ...ed, concept: e.target.value } })} />
+                  </label>
                 </InlineForm>
               );
             }
