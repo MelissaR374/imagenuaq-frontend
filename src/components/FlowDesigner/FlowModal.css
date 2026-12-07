@@ -1,0 +1,329 @@
+/* overlay*/
+
+.flow-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(12, 27, 43, 0.52);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+
+/* ventana emergente/modal*/
+
+.flow-modal {
+    width: 100%;
+    max-width: 360px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 15px;
+    background: var(--surface);
+    border-radius: 7px;
+    box-shadow:
+        0 15px 45px rgba(12, 27, 43, 0.25);
+
+    box-sizing: border-box;
+}
+
+
+/* header */
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 13px;
+}
+
+
+.modal-header h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+
+.modal-header p {
+    margin: 3px 0 0;
+    color: var(--text-muted);
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+
+/* cerrado */
+.modal-close {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    border: none;
+    background: var(--surface-secondary);
+    color: var(--text-muted);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+
+.modal-close:hover {
+    background: var(--border-light);
+    color: var(--text-secondary);
+}
+
+
+.modal-close svg {
+    font-size: 15px;
+}
+
+
+/* campos */
+
+.modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+
+.modal-field label {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+.modal-field input,
+.modal-field select {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--field);
+    color: var(--text);
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+
+.modal-field input:focus,
+.modal-field select:focus {
+    border-color: #8fa4b8;
+    box-shadow:
+        0 0 0 2px rgba(53, 101, 141, 0.06);
+}
+
+
+/*2 columnas*/
+.modal-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+/*Dias*/
+.days-input {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+
+.days-input input {
+    width: 60px;
+}
+
+
+.days-input span {
+    color: var(--text-muted);
+    font-size: 9px;
+}
+
+
+/* botones */
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    padding-top: 7px;
+}
+
+
+.modal-cancel,
+.modal-primary {
+    height: 27px;
+    padding: 0 11px;
+    border-radius: 4px;
+    font-family: "Poppins", sans-serif;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+
+.modal-cancel {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+}
+
+
+.modal-primary {
+    border: none;
+    background: #12559b;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+
+.modal-primary:hover {
+    background: #0d477f;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .flow-modal-overlay {
+        padding: 12px;
+    }
+
+
+    .flow-modal {
+        max-height: calc(100vh - 24px);
+    }
+
+
+    .modal-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Solo acomodo: el diseño lo revisa quien lleva el CSS. */
+
+.flow-modal-error {
+    margin: 0 0 8px;
+}
+
+.modal-field textarea {
+    width: 100%;
+    min-height: 72px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+/* La ventana de una etapa lleva más campos que la de una fase. */
+.flow-modal:not(.phase-modal) {
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.flow-field-help {
+    margin: 0 0 6px;
+}
+
+.flow-key-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 4px;
+    padding: 0;
+    list-style: none;
+}
+
+.flow-key-chip {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.flow-key-remove {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.flow-key-remove:hover {
+    color: var(--danger);
+}
+
+.flow-modal-remove {
+    margin-right: auto;
+    max-width: 100%;
+    white-space: normal;
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.flow-modal-remove:hover {
+    background: var(--danger-soft);
+}
+
+.flow-key-add {
+    display: flex;
+    gap: 4px;
+}
+
+.flow-key-new {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-top: 8px;
+    padding: 10px 12px;
+
+    border: 1px dashed var(--accent-line);
+    border-radius: 8px;
+
+    background: var(--accent-soft);
+}
+
+.flow-key-new-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8px;
+}
+
+.flow-key-new-row label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    font-size: var(--size-small);
+}
+
+.flow-key-new-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.flow-key-error {
+    margin: 0;
+
+    color: var(--danger);
+
+    font-size: var(--size-small);
+}
+
+.flow-modal-remove {
+    margin-right: auto;
+}

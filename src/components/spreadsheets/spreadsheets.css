@@ -1,0 +1,650 @@
+/* The registered Excel workbooks. Layout ported from the "Lienzo" prototype: the books first, the
+   Microsoft connection as one line, and the book opening under its row. */
+
+.books {
+  padding-bottom: 30px;
+}
+
+.books-note {
+  margin: 6px 0 0;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.books-error {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+
+  background: var(--danger-soft);
+  color: var(--text);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   COMING BACK FROM MICROSOFT
+========================================================= */
+
+.books-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  margin: 0 0 12px;
+  padding: 8px 12px;
+
+  border-left: 3px solid var(--success);
+  border-radius: 0 6px 6px 0;
+
+  background: var(--success-soft);
+
+  font-size: var(--size-small);
+}
+
+.books-status.is-bad {
+  border-left-color: var(--warning);
+
+  background: var(--warning-soft);
+}
+
+/* =========================================================
+   FIRST RUN AND THE CONNECTION LINE
+========================================================= */
+
+.books-first ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+
+  margin: 0 0 18px;
+  padding: 0;
+
+  list-style: none;
+}
+
+.books-first li {
+  padding: 12px 14px;
+
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+}
+
+.books-first li.is-now {
+  border-style: solid;
+  border-color: var(--accent-line);
+}
+
+.books-first li.is-done {
+  border-style: solid;
+  border-top: 2px solid var(--success);
+}
+
+.books-first strong {
+  display: block;
+
+  margin-top: 2px;
+
+  font-size: var(--size-body);
+}
+
+.books-first .books-btn {
+  margin-top: 10px;
+}
+
+.books-step {
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.books-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  margin-bottom: 14px;
+  padding: 8px 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  background: var(--surface);
+
+  font-size: var(--size-small);
+}
+
+.books-connection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px 28px;
+
+  margin-bottom: 18px;
+  padding: 14px 16px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+}
+
+.books-connection h3 {
+  margin: 0 0 10px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.books-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 0 0 12px;
+  padding: 0;
+
+  list-style: none;
+}
+
+.books-account {
+  padding-left: 9px;
+
+  border-left: 2px solid var(--border);
+}
+
+.books-account.is-off {
+  border-left-color: var(--warning);
+}
+
+.books-account-who {
+  display: block;
+
+  font-size: var(--size-body);
+  font-weight: 600;
+}
+
+.books-off {
+  margin-left: 6px;
+
+  color: var(--warning);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+}
+
+.books-code {
+  display: block;
+
+  padding: 6px 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: var(--size-small);
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   THE BOOKS
+========================================================= */
+
+.books-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  margin-bottom: 10px;
+}
+
+.books-count {
+  margin: 0;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.books-table-wrap {
+  overflow-x: auto;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+}
+
+.books-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  font-size: var(--size-body);
+}
+
+.books-table th {
+  padding: 9px 12px;
+
+  border-bottom: 1px solid var(--border);
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.books-table td {
+  padding: 10px 12px;
+
+  border-bottom: 1px solid var(--border-light);
+
+  color: var(--text);
+  vertical-align: top;
+}
+
+.books-row {
+  cursor: pointer;
+}
+
+.books-row:hover {
+  background: var(--surface-secondary);
+}
+
+/* A disconnected account stops the book: the amber line says so from the list. */
+.books-row.is-stale td:first-child {
+  box-shadow: inset 3px 0 0 var(--warning);
+}
+
+.books-cell-main {
+  min-width: 220px;
+}
+
+.books-kind {
+  display: block;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.books-row-name {
+  display: block;
+
+  font-weight: 600;
+}
+
+.books-empty {
+  margin: 0;
+  padding: 30px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-small);
+  text-align: center;
+}
+
+.books-expanded > td {
+  padding: 14px 16px 20px;
+
+  border-bottom: 1px solid var(--border);
+
+  background: var(--accent-soft);
+}
+
+/* =========================================================
+   THE OPEN BOOK
+========================================================= */
+
+.books-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr);
+  gap: 16px 24px;
+
+  padding: 14px 16px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+}
+
+.books-sheet-wrap {
+  overflow-x: auto;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.books-sheet {
+  border-collapse: collapse;
+
+  font-size: var(--size-small);
+}
+
+.books-sheet th,
+.books-sheet td {
+  padding: 4px 8px;
+
+  border: 1px solid var(--border-light);
+
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.books-sheet thead th,
+.books-sheet tbody th {
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  text-align: center;
+}
+
+.books-sheet-corner {
+  width: 28px;
+}
+
+.books-sheet-headers td {
+  background: var(--accent-soft);
+
+  font-weight: 600;
+}
+
+.books-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.books-fact {
+  display: flex;
+  flex-direction: column;
+
+  font-size: var(--size-body);
+}
+
+.books-open-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  grid-column: 1 / -1;
+
+  padding-top: 12px;
+
+  border-top: 1px solid var(--border-light);
+}
+
+/* =========================================================
+   REGISTERING A BOOK
+========================================================= */
+
+.books-register {
+  padding: 14px 16px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+}
+
+.books-register-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 10px;
+}
+
+.books-eyebrow {
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.books-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 26px;
+  height: 26px;
+
+  border: 0;
+  border-radius: 4px;
+
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+
+  font: inherit;
+  font-size: 15px;
+
+  cursor: pointer;
+}
+
+.books-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin: 0 0 14px;
+  padding: 0;
+
+  list-style: none;
+}
+
+.books-steps li {
+  flex: 1 1 120px;
+
+  padding-top: 7px;
+
+  border-top: 2px dashed var(--border);
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.books-steps li.is-now {
+  border-top-style: solid;
+  border-top-color: var(--warning);
+
+  color: var(--text);
+}
+
+.books-steps li.is-done {
+  border-top-style: solid;
+  border-top-color: var(--success);
+
+  color: var(--success);
+}
+
+/* =========================================================
+   FIELDS AND BUTTONS
+========================================================= */
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.books-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.books-field-wide {
+  grid-column: 1 / -1;
+}
+
+.books-label {
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.books-field input,
+.books-field select {
+  height: 32px;
+  padding: 0 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--field);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-body);
+  font-weight: 500;
+}
+
+.books-field input:focus-visible,
+.books-field select:focus-visible {
+  border-color: var(--accent-line);
+
+  outline: none;
+}
+
+.books-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  margin-top: 12px;
+}
+
+.books-confirm {
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.books-btn {
+  height: 32px;
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  cursor: pointer;
+}
+
+.books-btn:hover:not(:disabled) {
+  border-color: var(--accent-line);
+}
+
+.books-btn:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.books-btn.is-primary {
+  border-color: var(--accent);
+
+  background: var(--accent);
+  color: #ffffff;
+
+  font-weight: 600;
+}
+
+.books-btn.is-primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.books-btn.is-primary:disabled {
+  border-color: var(--border);
+
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+}
+
+.books-quiet {
+  padding: 2px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 4px;
+
+  background: transparent;
+  color: var(--accent-line);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.books-quiet:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.books-quiet.is-danger {
+  color: var(--danger);
+}
+
+.books-quiet.is-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+
+  background: var(--danger-soft);
+}
+
+@media (max-width: 900px) {
+  .books-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,326 @@
+/* The list of request formats. Layout ported from the "Lienzo" prototype: tabs by whether they
+   are active, a light table, and one button per row to copy the public form link. */
+
+.schemas {
+  padding-bottom: 30px;
+}
+
+/* =========================================================
+   TABS
+========================================================= */
+
+.schemas-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  margin-bottom: 10px;
+
+  border-bottom: 1px solid var(--border);
+}
+
+.schemas-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.schemas-tab {
+  position: relative;
+
+  padding: 0 0 10px;
+
+  border: 0;
+
+  background: transparent;
+  color: var(--text-muted);
+
+  font: inherit;
+  font-size: var(--size-body);
+  font-weight: 500;
+
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.schemas-tab:hover,
+.schemas-tab.is-active {
+  color: var(--text);
+}
+
+.schemas-tab.is-active {
+  font-weight: 600;
+}
+
+.schemas-tab.is-active::after {
+  content: "";
+
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+
+  border-radius: 2px;
+
+  background: var(--accent-line);
+}
+
+.schemas-tab-count {
+  margin-left: 3px;
+
+  font-size: var(--size-small);
+  font-weight: 400;
+}
+
+.schemas-rule {
+  margin: 0 0 12px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   BUTTONS AND SEARCH
+========================================================= */
+
+.schemas-btn {
+  height: 32px;
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  cursor: pointer;
+}
+
+.schemas-btn:hover:not(:disabled) {
+  border-color: var(--accent-line);
+}
+
+.schemas-btn:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.schemas-btn-primary {
+  margin-bottom: 8px;
+
+  border-color: var(--accent);
+
+  background: var(--accent);
+  color: #ffffff;
+
+  font-weight: 600;
+}
+
+.schemas-btn-primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.schemas-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-bottom: 12px;
+}
+
+.schemas-search {
+  display: flex;
+  align-items: center;
+
+  width: 240px;
+  height: 32px;
+  padding: 0 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--field);
+}
+
+.schemas-search input {
+  flex: 1;
+  min-width: 0;
+
+  border: 0;
+
+  background: transparent;
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  outline: none;
+}
+
+/* =========================================================
+   THE TABLE
+========================================================= */
+
+.schemas-table-wrap {
+  overflow-x: auto;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+}
+
+.schemas-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  font-size: var(--size-body);
+}
+
+.schemas-table th {
+  padding: 9px 12px;
+
+  border-bottom: 1px solid var(--border);
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.schemas-table td {
+  padding: 10px 12px;
+
+  border-bottom: 1px solid var(--border-light);
+
+  color: var(--text);
+  vertical-align: top;
+}
+
+.schemas-row {
+  cursor: pointer;
+}
+
+.schemas-row:hover {
+  background: var(--surface-secondary);
+}
+
+.schemas-cell-main {
+  min-width: 240px;
+}
+
+.schemas-code {
+  display: block;
+
+  color: var(--text-muted);
+
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: var(--size-caps);
+  letter-spacing: 0.3px;
+}
+
+.schemas-row-name {
+  display: block;
+
+  font-weight: 600;
+}
+
+/* Versions matter when updating and when looking back, not when choosing. */
+.schemas-version-line {
+  display: block;
+
+  margin-top: 2px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+}
+
+.schemas-empty {
+  margin: 0;
+  padding: 30px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-small);
+  text-align: center;
+}
+
+.schemas-error {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+
+  background: var(--danger-soft);
+  color: var(--text);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   COPY THE PUBLIC FORM LINK
+   Small and outlined, so it reads as a shortcut beside the
+   row and not as the row's main action.
+   ========================================================= */
+
+.schemas-cell-link {
+  width: 1%;
+
+  text-align: right;
+  white-space: nowrap;
+}
+
+.schemas-table td.schemas-cell-link {
+  vertical-align: middle;
+}
+
+.schemas-copy {
+  height: 26px;
+  padding: 0 10px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface);
+  color: var(--accent-line);
+
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 600;
+
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.schemas-copy:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.schemas-copy:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+
+.schemas-copy.is-copied {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}

@@ -1,0 +1,589 @@
+/* Roles y permisos. Layout ported from the "Lienzo" prototype: one grid with the permissions down
+   the side and the roles across, the open role above it, and the save bar fixed to the bottom. */
+
+.roles {
+  display: flex;
+  flex-direction: column;
+
+  padding-bottom: 0;
+}
+
+.roles-rule {
+  margin: 0 0 10px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+/* A role with people and no permissions is a person who cannot open anything: said in amber. */
+.roles-rule.is-warning {
+  padding-left: 9px;
+
+  border-left: 3px solid var(--warning);
+
+  color: var(--text);
+}
+
+.roles-error {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+
+  border-left: 3px solid var(--danger);
+  border-radius: 0 6px 6px 0;
+
+  background: var(--danger-soft);
+  color: var(--text);
+
+  font-size: var(--size-small);
+}
+
+.roles-empty {
+  margin: 0;
+  padding: 30px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-small);
+  text-align: center;
+}
+
+/* =========================================================
+   THE OPEN ROLE
+========================================================= */
+
+.roles-panel {
+  margin-bottom: 14px;
+  padding: 14px 16px 0;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+}
+
+.roles-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 12px;
+}
+
+.roles-eyebrow {
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.roles-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 26px;
+  height: 26px;
+
+  border: 0;
+  border-radius: 4px;
+
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+
+  font: inherit;
+  font-size: 15px;
+
+  cursor: pointer;
+}
+
+.roles-close:hover {
+  color: var(--text);
+}
+
+.roles-panel-title {
+  margin: 0 0 6px;
+
+  font-size: 15px;
+}
+
+.roles-note {
+  margin: 0;
+
+  max-width: 76ch;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.roles-holders {
+  display: flex;
+  align-items: center;
+  gap: 6px 8px;
+  flex-wrap: wrap;
+
+  margin: 12px 0 0;
+
+  font-size: var(--size-small);
+}
+
+.roles-chip {
+  padding: 1px 9px;
+
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.roles-muted {
+  color: var(--text-muted);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   FIELDS
+========================================================= */
+
+.roles-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.roles-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.roles-field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.roles-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.roles-field input,
+.roles-field select {
+  height: 32px;
+  padding: 0 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--field);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-body);
+  font-weight: 500;
+}
+
+.roles-field input:focus-visible,
+.roles-field select:focus-visible {
+  border-color: var(--accent-line);
+
+  outline: none;
+}
+
+.roles-panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  margin: 14px -16px 0;
+  padding: 12px 16px;
+
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+
+  background: var(--surface);
+}
+
+.roles-confirm {
+  margin: 0;
+
+  color: var(--text);
+
+  font-size: var(--size-small);
+}
+
+.roles-del,
+.roles-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   THE GRID
+========================================================= */
+
+.roles-wrap {
+  flex: 1;
+  overflow: auto;
+
+  margin-bottom: 18px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+}
+
+.roles-grid {
+  min-width: 100%;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  font-size: var(--size-body);
+}
+
+.roles-grid th,
+.roles-grid td {
+  border-bottom: 1px solid var(--border-light);
+}
+
+.roles-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  border-bottom: 1px solid var(--border);
+
+  background: var(--surface);
+  vertical-align: bottom;
+}
+
+/* The permission's name stays in view while the roles scroll sideways. */
+.roles-perm-head,
+.roles-perm,
+.roles-group th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+
+  background: var(--surface);
+}
+
+.roles-grid thead .roles-perm-head {
+  z-index: 3;
+
+  padding: 10px 14px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.roles-role-head {
+  min-width: 118px;
+  padding: 6px 4px;
+}
+
+.roles-role-head button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+
+  width: 100%;
+  padding: 6px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  background: transparent;
+  color: var(--text);
+
+  font: inherit;
+  text-align: center;
+
+  cursor: pointer;
+}
+
+.roles-role-head button:hover {
+  background: var(--surface-secondary);
+}
+
+.roles-role-head.is-open button {
+  border-color: var(--accent-line);
+
+  background: var(--accent-soft);
+}
+
+.roles-role-head strong {
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.roles-role-head span {
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 400;
+}
+
+.roles-add-head {
+  padding: 6px 10px;
+}
+
+.roles-add-head button {
+  height: 44px;
+  padding: 0 12px;
+
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.roles-add-head button:hover:not(:disabled) {
+  border-color: var(--text-muted);
+
+  color: var(--text-secondary);
+}
+
+.roles-add-head button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.roles-group th {
+  padding: 14px 14px 6px;
+
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.roles-perm {
+  padding: 8px 14px;
+
+  color: var(--text);
+
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.roles-perm-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.roles-perm-tabs {
+  display: block;
+}
+
+.roles-cell {
+  padding: 6px;
+
+  text-align: center;
+}
+
+.roles-cell input {
+  width: 17px;
+  height: 17px;
+
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.roles-cell.is-locked input {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* What the draft moved, until it is saved with everything else. */
+.roles-cell.is-changed {
+  border-radius: 4px;
+
+  box-shadow: inset 0 0 0 2px var(--warning);
+}
+
+/* Can write but not read: the grant that looks given and is not usable. */
+.roles-cell.is-blind {
+  background: var(--warning-soft);
+}
+
+.roles-add-cell {
+  min-width: 1px;
+}
+
+.roles-grid tbody tr:not(.roles-group):hover td,
+.roles-grid tbody tr:not(.roles-group):hover .roles-perm {
+  background: var(--surface-secondary);
+}
+
+/* =========================================================
+   THE SAVE BAR
+========================================================= */
+
+.roles-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  padding: 12px 0;
+
+  border-top: 1px solid var(--border);
+
+  background: var(--background);
+}
+
+.roles-impact {
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.roles-dirty {
+  color: var(--warning);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.roles-btn {
+  height: 32px;
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  cursor: pointer;
+}
+
+.roles-btn:hover:not(:disabled) {
+  border-color: var(--accent-line);
+}
+
+.roles-btn:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.roles-btn.is-primary {
+  border-color: var(--accent);
+
+  background: var(--accent);
+  color: #ffffff;
+
+  font-weight: 600;
+}
+
+.roles-btn.is-primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.roles-btn.is-primary:disabled {
+  border-color: var(--border);
+
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+}
+
+.roles-btn.is-danger {
+  border-color: var(--danger);
+
+  background: var(--danger);
+  color: #ffffff;
+
+  font-weight: 600;
+}
+
+.roles-quiet {
+  padding: 2px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 4px;
+
+  background: transparent;
+  color: var(--accent-line);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  cursor: pointer;
+}
+
+.roles-quiet:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.roles-quiet:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.roles-quiet.is-danger {
+  color: var(--danger);
+}
+
+.roles-quiet.is-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+
+  background: var(--danger-soft);
+}
+
+.roles-quiet.is-danger:disabled {
+  color: var(--text-muted);
+}

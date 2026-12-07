@@ -1,0 +1,798 @@
+// Diseñador de plantillas de flujo (RF-FLW-02, RF-PRY-06).
+//
+// Un flujo son fases en orden: las etapas de una fase trabajan en paralelo y la siguiente
+// fase empieza cuando la anterior terminó. Cada etapa dice qué área la hace, quién suele
+// hacerla, qué datos necesita y cuáles entrega (claves del vocabulario de los formatos, más
+// una nota para leer) y cuántos días hábiles toma.
+//
+// Lo que se edita vive solo aquí hasta que se guarda. Guardar publica una versión nueva de la
+// plantilla con el flujo completo; las versiones anteriores no cambian, así que un proyecto
+// que ya salió de una no se mueve.
+//
+// Con `solicitud` edita el flujo de esa solicitud en vez de una plantilla: parte de una
+// plantilla o de cero, y guardar reemplaza el flujo de la solicitud, que es el que decide a
+// qué bandejas cae y el que se lleva el proyecto al convertirla.
+import { useEffect, useState } from "react";
+
+import {
+    MdKeyboardArrowDown,
+    MdEdit,
+    MdClose,
+} from "react-icons/md";
+
+import FlowCard from "./FlowCard.jsx";
+import FlowModal from "./FlowModal.jsx";
+import StageModal from "./StageModal.jsx";
+
+import * as api from "../../api/client.js";
+
+import "./FlowDesigner.css";
+
+/** Clave local para React: las fases y etapas nuevas todavía no tienen id del servidor. */
+function nuevaClave() {
+    return `${Date.now()}-${Math.random()}`;
+}
+
+/** El organigrama es un árbol; aquí se necesita una lista de áreas con sus miembros. */
+function aplanar(nodos, acumulado = []) {
+    for (const nodo of nodos) {
+        acumulado.push({ id: nodo.id, name: nodo.name, members: nodo.members ?? [] });
+        aplanar(nodo.children ?? [], acumulado);
+    }
+    return acumulado;
+}
+
+/** "Manual de identidad" -> "manual_identidad": un código sugerido a partir del nombre. */
+function codigoDesde(nombre) {
+    return nombre
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 50);
+}
+
+function iniciales(nombre) {
+    if (!nombre) return "--";
+    return nombre
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((parte) => parte[0])
+        .join("")
+        .toUpperCase();
+}
+
+/** Lo que manda el servidor, en la forma que usa el lienzo. */
+function fasesDesde(workflow) {
+    return (workflow.phases ?? []).map((fase) => ({
+        clave: String(fase.id),
+        name: fase.name,
+        etapas: fase.stages.map((etapa) => ({
+            clave: String(etapa.id),
+            areaId: etapa.areaId,
+            title: etapa.title,
+            defaultAssigneeId: etapa.defaultAssigneeId,
+            inputs: etapa.inputs,
+            outputs: etapa.outputs,
+            inputNote: etapa.inputNote ?? "",
+            outputNote: etapa.outputNote ?? "",
+            estimatedDays: etapa.estimatedDays,
+        })),
+    }));
+}
+
+/** Lo que se publica: el flujo completo, en el orden en que se ve. */
+function carga(fases) {
+    return fases.map((fase) => ({
+        name: fase.name,
+        stages: fase.etapas.map((etapa) => ({
+            areaId: Number(etapa.areaId),
+            title: etapa.title,
+            defaultAssigneeId: etapa.defaultAssigneeId ? Number(etapa.defaultAssigneeId) : null,
+            inputs: etapa.inputs,
+            outputs: etapa.outputs,
+            inputNote: etapa.inputNote || null,
+            outputNote: etapa.outputNote || null,
+            estimatedDays: Number(etapa.estimatedDays),
+        })),
+    }));
+}
+
+function etapaVacia(areas) {
+    return {
+        clave: nuevaClave(),
+        areaId: areas[0]?.id ?? "",
+        title: "",
+        defaultAssigneeId: "",
+        inputs: [],
+        outputs: [],
+        inputNote: "",
+        outputNote: "",
+        estimatedDays: 1,
+    };
+}
+
+function lienzoNuevo() {
+    return [{ clave: nuevaClave(), name: "Fase 1", etapas: [] }];
+}
+
+function FlowDesigner({ solicitud = null, onGuardado, onCerrar }) {
+    const deSolicitud = solicitud !== null;
+
+    const [plantillas, setPlantillas] = useState([]);
+    const [areas, setAreas] = useState([]);
+    const [vocabulario, setVocabulario] = useState([]);
+
+    const [plantillaId, setPlantillaId] = useState(null);
+    const [version, setVersion] = useState(null);
+    const [fases, setFases] = useState(() =>
+        solicitud?.flow ? fasesDesde(solicitud.flow) : lienzoNuevo()
+    );
+    const [cambiado, setCambiado] = useState(false);
+    const [abierto, setAbierto] = useState(deSolicitud);
+
+    const [origenId, setOrigenId] = useState(null);
+
+    const [cargando, setCargando] = useState(true);
+    const [ocupado, setOcupado] = useState(false);
+    const [error, setError] = useState(null);
+
+    const [modal, setModal] = useState(null);
+    const [modalError, setModalError] = useState(null);
+
+    useEffect(() => {
+        let cancelado = false;
+
+        async function cargar() {
+            try {
+                const [lista, organigrama, claves] = await Promise.all([
+                    api.listWorkflows(),
+                    api.getOrgChart(),
+                    api.listFieldKeys(),
+                ]);
+                if (cancelado) return;
+                setPlantillas(lista.workflows);
+                setAreas(aplanar(organigrama.roots));
+                setVocabulario(claves.fieldKeys);
+            } catch (fallo) {
+                if (!cancelado) setError(fallo.message);
+            } finally {
+                if (!cancelado) setCargando(false);
+            }
+        }
+
+        cargar();
+        return () => {
+            cancelado = true;
+        };
+    }, [deSolicitud]);
+
+    function abrir(workflow) {
+        setAbierto(true);
+        setPlantillaId(workflow.id);
+        setVersion(workflow.version);
+        setFases(fasesDesde(workflow));
+        setCambiado(false);
+    }
+
+    async function hacer(accion, { enModal = false } = {}) {
+        setOcupado(true);
+        setError(null);
+        setModalError(null);
+        try {
+            await accion();
+            return true;
+        } catch (fallo) {
+            if (enModal) setModalError(fallo.message);
+            else setError(fallo.message);
+            return false;
+        } finally {
+            setOcupado(false);
+        }
+    }
+
+    async function recargarLista() {
+        const lista = await api.listWorkflows();
+        setPlantillas(lista.workflows);
+    }
+
+    function puedeDescartar() {
+        return !cambiado || window.confirm("Hay cambios sin guardar. ¿Descartarlos?");
+    }
+
+    function elegirPlantilla(id) {
+        if (!puedeDescartar()) return;
+        hacer(async () => {
+            const respuesta = await api.getWorkflow(id);
+            abrir(respuesta.workflow);
+        });
+    }
+
+    function nuevaPlantilla() {
+        if (!puedeDescartar()) return;
+        setAbierto(true);
+        setPlantillaId(null);
+        setVersion(null);
+        setFases(lienzoNuevo());
+        setCambiado(false);
+        setError(null);
+    }
+
+    function cambiarFases(nuevas) {
+        setFases(nuevas);
+        setCambiado(true);
+        setOrigenId(null);
+    }
+
+    function cerrarModal() {
+        setModal(null);
+        setModalError(null);
+    }
+
+    function guardar() {
+        if (deSolicitud) {
+            guardarEnSolicitud();
+            return;
+        }
+        if (plantillaId === null) {
+            abrirGuardarComo();
+            return;
+        }
+        hacer(async () => {
+            const respuesta = await api.publishWorkflowVersion(plantillaId, carga(fases));
+            abrir({ ...respuesta.version, id: plantillaId });
+            await recargarLista();
+        });
+    }
+
+    function guardarEnSolicitud() {
+        hacer(async () => {
+            const cuerpo = origenId !== null ? { workflowId: origenId } : { phases: carga(fases) };
+            const respuesta = await api.setRequestFlow(solicitud.id, cuerpo);
+            setCambiado(false);
+            onGuardado?.(respuesta.request);
+        });
+    }
+
+    function cerrar() {
+        if (!puedeDescartar()) return;
+        onCerrar?.();
+    }
+
+    function abrirCargarPlantilla() {
+        if (!puedeDescartar()) return;
+        const activa = plantillas.find((una) => una.isActive);
+        setModal({ tipo: "cargar", origenId: activa?.id ?? "" });
+    }
+
+    async function cargarPlantilla(event) {
+        event.preventDefault();
+        const hecho = await hacer(async () => {
+            const respuesta = await api.getWorkflow(Number(modal.origenId));
+            setFases(fasesDesde(respuesta.workflow).map((fase) => ({
+                ...fase,
+                clave: nuevaClave(),
+                etapas: fase.etapas.map((etapa) => ({ ...etapa, clave: nuevaClave() })),
+            })));
+            setCambiado(true);
+            setOrigenId(respuesta.workflow.id);
+        }, { enModal: true });
+        if (hecho) cerrarModal();
+    }
+
+    function abrirGuardarComo() {
+        setModal({ tipo: "plantilla", name: "", code: "", codeTocado: false });
+    }
+
+    async function guardarComo(event) {
+        event.preventDefault();
+        const hecho = await hacer(async () => {
+            const respuesta = await api.createWorkflow({
+                code: modal.code,
+                name: modal.name,
+                phases: carga(fases),
+            });
+            abrir(respuesta.workflow);
+            await recargarLista();
+        }, { enModal: true });
+        if (hecho) cerrarModal();
+    }
+
+    function abrirClonar() {
+        if (!puedeDescartar()) return;
+        setModal({ tipo: "clonar", origenId: plantillaId ?? plantillas[0]?.id ?? "", name: "", code: "", codeTocado: false });
+    }
+
+    async function clonar(event) {
+        event.preventDefault();
+        const hecho = await hacer(async () => {
+            const respuesta = await api.cloneWorkflow(Number(modal.origenId), modal.code, modal.name);
+            abrir(respuesta.workflow);
+            await recargarLista();
+        }, { enModal: true });
+        if (hecho) cerrarModal();
+    }
+
+    function cambiarNombreModal(name) {
+        setModal({ ...modal, name, code: modal.codeTocado ? modal.code : codigoDesde(name) });
+    }
+
+    function abrirFase(fase = null) {
+        setModal({ tipo: "fase", faseClave: fase?.clave ?? null, name: fase?.name ?? "" });
+    }
+
+    function guardarFase(event) {
+        event.preventDefault();
+        const name = modal.name.trim();
+        if (!name) return;
+
+        if (modal.faseClave) {
+            cambiarFases(fases.map((fase) => (fase.clave === modal.faseClave ? { ...fase, name } : fase)));
+        } else {
+            cambiarFases([...fases, { clave: nuevaClave(), name, etapas: [] }]);
+        }
+        cerrarModal();
+    }
+
+    function quitarFase(fase) {
+        if (fase.etapas.length > 0 && !window.confirm(`¿Quitar "${fase.name}" y sus etapas?`)) return;
+        cambiarFases(fases.filter((otra) => otra.clave !== fase.clave));
+    }
+
+    function abrirEtapa(fase, etapa = null) {
+        setModal({
+            tipo: "etapa",
+            faseClave: fase.clave,
+            editando: etapa !== null,
+            etapa: etapa ? { ...etapa } : etapaVacia(areas),
+        });
+    }
+
+    function cambiarEtapa(clave, valor) {
+        const etapa = { ...modal.etapa, [clave]: valor };
+        if (clave === "areaId") {
+            const area = areas.find((una) => String(una.id) === String(valor));
+            const sigue = area?.members.some((m) => String(m.id) === String(etapa.defaultAssigneeId));
+            if (!sigue) etapa.defaultAssigneeId = "";
+        }
+        setModal({ ...modal, etapa });
+    }
+
+    function guardarEtapa(event) {
+        event.preventDefault();
+        const etapa = modal.etapa;
+        cambiarFases(fases.map((fase) => {
+            if (fase.clave !== modal.faseClave) return fase;
+            const etapas = modal.editando
+                ? fase.etapas.map((otra) => (otra.clave === etapa.clave ? etapa : otra))
+                : [...fase.etapas, etapa];
+            return { ...fase, etapas };
+        }));
+        cerrarModal();
+    }
+
+    function quitarEtapa(fase, etapa) {
+        cambiarFases(fases.map((otra) =>
+            otra.clave === fase.clave
+                ? { ...otra, etapas: otra.etapas.filter((una) => una.clave !== etapa.clave) }
+                : otra
+        ));
+    }
+
+    function nombreDeArea(areaId) {
+        return areas.find((area) => String(area.id) === String(areaId))?.name ?? "Área";
+    }
+
+    function nombreDePersona(areaId, personaId) {
+        if (!personaId) return null;
+        const area = areas.find((una) => String(una.id) === String(areaId));
+        return area?.members.find((m) => String(m.id) === String(personaId))?.fullName ?? null;
+    }
+
+    function nombreDeClave(clave) {
+        return vocabulario.find((una) => una.key === clave)?.name ?? clave;
+    }
+
+    const areasDistintas = new Set(fases.flatMap((fase) => fase.etapas.map((etapa) => String(etapa.areaId)))).size;
+
+    const totalDays = fases.reduce(
+        (total, fase) => total + Math.max(0, ...fase.etapas.map((etapa) => Number(etapa.estimatedDays) || 0)),
+        0
+    );
+
+    const plantillaActual = plantillas.find((una) => una.id === plantillaId);
+    const miembrosDelArea =
+        modal?.tipo === "etapa"
+            ? areas.find((area) => String(area.id) === String(modal.etapa.areaId))?.members ?? []
+            : [];
+
+    if (cargando) return <p className="flow-loading">Cargando...</p>;
+
+    return (
+
+        <div className="flow-page">
+            <header className="flow-header">
+                <div className="flow-heading">
+                    {deSolicitud ? <h2 className="flow-title">Flujo de la solicitud</h2> : null}
+                    <span className="flow-eyebrow">
+                        {deSolicitud
+                            ? `${solicitud.folio} · ${solicitud.title}`
+                            : !abierto
+                                ? "NINGUNA PLANTILLA ABIERTA"
+                            : plantillaId === null
+                                ? "PLANTILLA NUEVA · SIN GUARDAR"
+                                : `GUARDAR PUBLICA UNA VERSIÓN NUEVA · VERSIÓN ${version}`}
+                        {cambiado ? " · CAMBIOS SIN GUARDAR" : ""}
+                    </span>
+
+                    {!deSolicitud && (
+                        <select
+                            className="flow-template-picker"
+                            value={plantillaId ?? ""}
+                            onChange={(event) => elegirPlantilla(Number(event.target.value))}
+                            disabled={ocupado}
+                        >
+                            {plantillaId === null && (
+                                <option value="">{abierto ? "Plantilla nueva" : "Elige una plantilla"}</option>
+                            )}
+                            {plantillas.map((una) => (
+                                <option key={una.id} value={una.id}>
+                                    {una.name}{una.isActive ? "" : " (inactiva)"}
+                                </option>
+                            ))}
+                        </select>
+                    )}
+                </div>
+                <div className="flow-actions">
+                    {deSolicitud ? (
+                        <button
+                            type="button"
+                            className="template-button"
+                            onClick={cerrar}
+                            disabled={ocupado}
+                        >
+                            Volver a la solicitud
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className="template-button"
+                            onClick={nuevaPlantilla}
+                            disabled={ocupado}
+                        >
+                            Nueva plantilla
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        className="template-button"
+                        onClick={deSolicitud ? abrirCargarPlantilla : abrirClonar}
+                        disabled={ocupado || plantillas.length === 0 || !abierto}
+                    >
+                        Partir de una plantilla
+                        <MdKeyboardArrowDown />
+                    </button>
+                    <button
+                        type="button"
+                        className="save-button"
+                        onClick={guardar}
+                        disabled={ocupado || !abierto}
+                    >
+                        {ocupado ? "Guardando..." : "Guardar flujo"}
+                    </button>
+                </div>
+            </header>
+
+            {error && <p className="flow-error">{error}</p>}
+
+            {!abierto ? (
+                <p className="flow-blank">
+                    Crea una nueva plantilla de flujo o edita una existente para empezar
+                </p>
+            ) : (
+            <>
+            <div className="flow-summary">
+                <div className="summary-text">
+                    <span>
+                        Pasa por <strong>{areasDistintas}</strong> áreas
+                    </span>
+                    <span>
+                        en <strong>{fases.length}</strong> fases
+                    </span>
+                    <span>
+                        {totalDays} días hábiles estimados
+                    </span>
+                </div>
+                {plantillaActual && !plantillaActual.isActive && (
+                    <span className="flow-inactive">
+                        Esta plantilla está inactiva: no admite versiones nuevas.
+                    </span>
+                )}
+            </div>
+
+            <main className="flow-canvas">
+                <div className="phase-columns">
+
+                    {fases.map((fase) => (
+                        <section className="phase-column" key={fase.clave}>
+
+                            <div className="phase-title">
+                                <span>{fase.name}</span>
+                                <button
+                                    type="button"
+                                    className="phase-edit-button"
+                                    title="Editar fase"
+                                    onClick={() => abrirFase(fase)}
+                                >
+                                    <MdEdit />
+                                </button>
+                                <button
+                                    type="button"
+                                    className="phase-remove-button"
+                                    title="Quitar fase"
+                                    onClick={() => quitarFase(fase)}
+                                >
+                                    <MdClose />
+                                </button>
+                            </div>
+
+                            {fase.etapas.map((etapa) => {
+                                const persona = nombreDePersona(etapa.areaId, etapa.defaultAssigneeId);
+                                const dias = Number(etapa.estimatedDays);
+                                return (
+                                    <FlowCard
+                                        key={etapa.clave}
+                                        area={nombreDeArea(etapa.areaId)}
+                                        title={etapa.title}
+                                        person={persona ?? "Sin persona sugerida"}
+                                        initials={iniciales(persona)}
+                                        entradas={etapa.inputs.map(nombreDeClave)}
+                                        salidas={etapa.outputs.map(nombreDeClave)}
+                                        notaEntrada={etapa.inputNote}
+                                        notaSalida={etapa.outputNote}
+                                        days={`${dias} día${dias !== 1 ? "s" : ""} hábil${dias !== 1 ? "es" : ""}`}
+                                        onEdit={() => abrirEtapa(fase, etapa)}
+                                        onRemove={() => quitarEtapa(fase, etapa)}
+                                    />
+                                );
+                            })}
+
+                            <button
+                                type="button"
+                                className="add-area-button"
+                                onClick={() => abrirEtapa(fase)}
+                                disabled={areas.length === 0}
+                            >
+                                Agregar etapa
+                            </button>
+
+                        </section>
+                    ))}
+
+                    <section className="add-phase-column">
+                        <button
+                            type="button"
+                            className="add-phase-button"
+                            onClick={() => abrirFase()}
+                        >
+                            <strong>Agregar fase</strong>
+                            <span>
+                                El proceso puede crecer
+                                <br />
+                                sin cambiar de forma
+                            </span>
+                        </button>
+                    </section>
+                </div>
+            </main>
+
+            <footer className="flow-footer">
+                <span>
+                    Ninguna área avanza sin entregar su salida
+                    — aunque la salida sea solo evidencia.
+                </span>
+                <button
+                    type="button"
+                    className="footer-button"
+                    onClick={abrirGuardarComo}
+                    disabled={ocupado}
+                >
+                    Guardar este flujo como plantilla nueva
+                </button>
+            </footer>
+            </>
+            )}
+
+            {modal?.tipo === "etapa" && (
+                <StageModal
+                    etapa={modal.etapa}
+                    editando={modal.editando}
+                    areas={areas}
+                    miembros={miembrosDelArea}
+                    vocabulario={vocabulario}
+                    onDatoNuevo={(dato) => setVocabulario((actual) => [...actual, dato])}
+                    etiquetaPersona={deSolicitud ? "Persona responsable" : "Persona sugerida"}
+                    sinPersona={deSolicitud ? "Sin responsable todavía" : "Sin persona sugerida"}
+                    onCambiar={cambiarEtapa}
+                    onClose={cerrarModal}
+                    onSubmit={guardarEtapa}
+                    onQuitar={() => {
+                        const fase = fases.find((una) => una.clave === modal.faseClave);
+                        quitarEtapa(fase, modal.etapa);
+                        cerrarModal();
+                    }}
+                />
+            )}
+
+            {modal?.tipo === "fase" && (
+                <FlowModal
+                    type="phase"
+                    titulo={modal.faseClave ? "Editar fase" : "Agregar fase"}
+                    descripcion="Las etapas de una fase trabajan al mismo tiempo."
+                    onClose={cerrarModal}
+                    onSubmit={guardarFase}
+                >
+                    <div className="modal-field">
+                        <label htmlFor="phase-name">Nombre de la fase</label>
+                        <input
+                            id="phase-name"
+                            type="text"
+                            value={modal.name}
+                            onChange={(event) => setModal({ ...modal, name: event.target.value })}
+                            placeholder="Ej. REVISIÓN"
+                            maxLength={100}
+                            autoFocus
+                            required
+                        />
+                    </div>
+
+                    <div className="modal-actions">
+                        <button type="button" className="modal-cancel" onClick={cerrarModal}>
+                            Cancelar
+                        </button>
+                        <button type="submit" className="modal-primary">
+                            {modal.faseClave ? "Guardar cambios" : "+ Agregar fase"}
+                        </button>
+                    </div>
+                </FlowModal>
+            )}
+
+            {modal?.tipo === "plantilla" && (
+                <FlowModal
+                    type="phase"
+                    titulo="Guardar como plantilla nueva"
+                    descripcion="Se publica como la versión 1 de una plantilla nueva."
+                    error={modalError}
+                    onClose={cerrarModal}
+                    onSubmit={guardarComo}
+                >
+                    <div className="modal-field">
+                        <label htmlFor="plantilla-nombre">Nombre</label>
+                        <input
+                            id="plantilla-nombre"
+                            type="text"
+                            value={modal.name}
+                            onChange={(event) => cambiarNombreModal(event.target.value)}
+                            placeholder="Ej. Manual de identidad"
+                            maxLength={300}
+                            autoFocus
+                            required
+                        />
+                    </div>
+                    <div className="modal-field">
+                        <label htmlFor="plantilla-codigo">Código</label>
+                        <input
+                            id="plantilla-codigo"
+                            type="text"
+                            value={modal.code}
+                            onChange={(event) => setModal({ ...modal, code: event.target.value, codeTocado: true })}
+                            maxLength={50}
+                            required
+                        />
+                    </div>
+                    <div className="modal-actions">
+                        <button type="button" className="modal-cancel" onClick={cerrarModal}>
+                            Cancelar
+                        </button>
+                        <button type="submit" className="modal-primary" disabled={ocupado}>
+                            {ocupado ? "Guardando..." : "Guardar"}
+                        </button>
+                    </div>
+                </FlowModal>
+            )}
+
+            {modal?.tipo === "cargar" && (
+                <FlowModal
+                    type="phase"
+                    titulo="Partir de una plantilla"
+                    descripcion="Su última versión se copia en el lienzo; puedes ajustarla antes de guardar."
+                    error={modalError}
+                    onClose={cerrarModal}
+                    onSubmit={cargarPlantilla}
+                >
+                    <div className="modal-field">
+                        <label htmlFor="cargar-origen">Plantilla</label>
+                        <select
+                            id="cargar-origen"
+                            value={modal.origenId}
+                            onChange={(event) => setModal({ ...modal, origenId: event.target.value })}
+                            required
+                        >
+                            {plantillas.filter((una) => una.isActive).map((una) => (
+                                <option key={una.id} value={una.id}>{una.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="modal-actions">
+                        <button type="button" className="modal-cancel" onClick={cerrarModal}>
+                            Cancelar
+                        </button>
+                        <button type="submit" className="modal-primary" disabled={ocupado}>
+                            {ocupado ? "Cargando..." : "Usar esta plantilla"}
+                        </button>
+                    </div>
+                </FlowModal>
+            )}
+
+            {modal?.tipo === "clonar" && (
+                <FlowModal
+                    type="phase"
+                    titulo="Partir de una plantilla"
+                    descripcion="Se crea una plantilla nueva con la última versión de la que elijas."
+                    error={modalError}
+                    onClose={cerrarModal}
+                    onSubmit={clonar}
+                >
+                    <div className="modal-field">
+                        <label htmlFor="clonar-origen">Plantilla de origen</label>
+                        <select
+                            id="clonar-origen"
+                            value={modal.origenId}
+                            onChange={(event) => setModal({ ...modal, origenId: event.target.value })}
+                            required
+                        >
+                            {plantillas.map((una) => (
+                                <option key={una.id} value={una.id}>{una.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="modal-field">
+                        <label htmlFor="clonar-nombre">Nombre de la nueva</label>
+                        <input
+                            id="clonar-nombre"
+                            type="text"
+                            value={modal.name}
+                            onChange={(event) => cambiarNombreModal(event.target.value)}
+                            maxLength={300}
+                            autoFocus
+                            required
+                        />
+                    </div>
+                    <div className="modal-field">
+                        <label htmlFor="clonar-codigo">Código</label>
+                        <input
+                            id="clonar-codigo"
+                            type="text"
+                            value={modal.code}
+                            onChange={(event) => setModal({ ...modal, code: event.target.value, codeTocado: true })}
+                            maxLength={50}
+                            required
+                        />
+                    </div>
+                    <div className="modal-actions">
+                        <button type="button" className="modal-cancel" onClick={cerrarModal}>
+                            Cancelar
+                        </button>
+                        <button type="submit" className="modal-primary" disabled={ocupado}>
+                            {ocupado ? "Creando..." : "Crear"}
+                        </button>
+                    </div>
+                </FlowModal>
+            )}
+        </div>
+    );
+}
+
+
+export default FlowDesigner;

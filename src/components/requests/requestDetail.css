@@ -1,0 +1,647 @@
+/* The request opened under its row: a white card over the open row's tint. Layout ported from the
+   "Lienzo" prototype. */
+
+.request-detail {
+  padding: 18px 20px 0;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgba(24, 43, 62, 0.05);
+}
+
+.request-detail-loading {
+  margin: 0;
+  padding: 18px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   THE HEAD
+========================================================= */
+
+.request-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 12px;
+}
+
+.request-detail-eyebrow {
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.request-detail-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 26px;
+  height: 26px;
+
+  border: 0;
+  border-radius: 4px;
+
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+
+  font: inherit;
+  font-size: 15px;
+
+  cursor: pointer;
+}
+
+.request-detail-close:hover {
+  color: var(--text);
+}
+
+/* =========================================================
+   THE WALK
+========================================================= */
+
+.request-detail-walk {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+
+  max-width: 720px;
+  margin: 0 0 6px;
+  padding: 0;
+
+  list-style: none;
+}
+
+.request-detail-walk-step {
+  padding-top: 7px;
+
+  border-top: 2px solid var(--border);
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.request-detail-walk-step.is-done {
+  border-top-color: var(--success);
+
+  color: var(--success);
+}
+
+.request-detail-walk-step.is-current {
+  border-top-color: var(--warning);
+
+  color: var(--text);
+}
+
+.request-detail-walk-step.is-pending {
+  border-top-style: dashed;
+}
+
+.request-detail-walk-says {
+  margin: 0 0 14px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.request-detail-dup,
+.request-detail-error {
+  margin: 0 0 12px;
+  padding-left: 9px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.request-detail-dup {
+  border-left: 3px solid var(--warning);
+}
+
+.request-detail-error {
+  border-left: 3px solid var(--danger);
+
+  color: var(--text);
+}
+
+/* =========================================================
+   THE TWO COLUMNS AND THEIR SECTIONS
+========================================================= */
+
+.request-detail-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 28px;
+}
+
+.request-detail-sec {
+  padding: 14px 0 18px;
+
+  border-top: 1px solid var(--border-light);
+}
+
+.request-detail-sec h3 {
+  margin: 0 0 12px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.request-detail-sub {
+  margin-left: 6px;
+
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.request-detail-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   LOS CAMPOS: se leen por su valor
+========================================================= */
+
+.request-detail-grid,
+.request-detail-captured {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.request-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.request-detail-label {
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.request-detail-field input,
+.request-detail-field select {
+  height: 32px;
+  padding: 0 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--field);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-body);
+  font-weight: 500;
+}
+
+.request-detail-field input:focus-visible,
+.request-detail-field select:focus-visible {
+  border-color: var(--accent-line);
+
+  outline: none;
+}
+
+.request-detail-value {
+  margin: 0;
+  padding: 6px 0;
+
+  color: var(--text);
+
+  font-size: var(--size-body);
+  font-weight: 500;
+}
+
+/* Changed and not saved yet. */
+.request-detail-field.is-changed input,
+.request-detail-field.is-changed select,
+.request-detail-typed.is-changed input,
+.request-detail-typed.is-changed select,
+.request-detail-typed.is-changed textarea {
+  border-color: var(--warning);
+}
+
+.request-detail-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: end;
+
+  min-height: 34px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.request-detail-note {
+  margin: 0 0 8px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   THE FLOW AT FULL WIDTH
+========================================================= */
+
+.request-detail-flow-canvas {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+
+  overflow-x: auto;
+
+  padding: 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background-color: var(--surface-secondary);
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 9px 9px;
+}
+
+.request-detail-flow-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 180px;
+}
+
+.request-detail-flow-phase-name {
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.request-detail-flow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  padding: 8px 10px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(24, 43, 62, 0.04);
+}
+
+.request-detail-flow-card.is-first {
+  border-color: var(--accent-line);
+}
+
+.request-detail-flow-card-area {
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.request-detail-flow-card strong {
+  color: var(--text);
+
+  font-size: var(--size-body);
+  line-height: 1.3;
+}
+
+.request-detail-flow-card-meta {
+  color: var(--text-secondary);
+
+  font-size: var(--size-caps);
+}
+
+.request-detail-flow-arrow {
+  position: relative;
+  align-self: stretch;
+  flex: 0 0 34px;
+}
+
+.request-detail-flow-arrow::before {
+  content: "";
+
+  position: absolute;
+  top: 44px;
+  right: 8px;
+  left: 8px;
+
+  border-top: 1px solid var(--text-muted);
+}
+
+.request-detail-flow-arrow::after {
+  content: "";
+
+  position: absolute;
+  top: 40px;
+  right: 8px;
+
+  border: 4px solid transparent;
+  border-right: 0;
+  border-left: 6px solid var(--text-muted);
+}
+
+/* What can grow is drawn dashed, in the place it would occupy. */
+.request-detail-noflow {
+  padding: 12px;
+
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+
+  background: var(--surface-secondary);
+}
+
+.request-detail-noflow p {
+  margin: 0 0 8px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+.request-detail-noflow-actions,
+.request-detail-flow-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.request-detail-noflow select {
+  flex: 1 1 140px;
+
+  height: 32px;
+  min-width: 0;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-small);
+}
+
+.request-detail-or {
+  color: var(--text-muted);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   THE EXCEL ROW AND THE CONFLICTS
+========================================================= */
+
+.request-detail-raw {
+  margin-top: 12px;
+}
+
+.request-detail-raw summary {
+  color: var(--accent-line);
+
+  font-size: var(--size-small);
+
+  cursor: pointer;
+}
+
+.request-detail-raw-list {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  gap: 6px 12px;
+
+  margin: 10px 0 0;
+
+  font-size: var(--size-small);
+}
+
+.request-detail-raw-list dt {
+  color: var(--text-muted);
+}
+
+.request-detail-raw-list dd {
+  margin: 0;
+
+  color: var(--text);
+
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.request-detail-conflicts {
+  margin: 0;
+  padding-left: 18px;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-small);
+}
+
+/* =========================================================
+   CONVERTING INTO A PROJECT
+========================================================= */
+
+.request-detail-convert {
+  padding: 14px 0 18px;
+
+  border-top: 2px solid var(--accent-line);
+}
+
+.request-detail-convert h3 {
+  margin: 0 0 12px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.request-detail-convert-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  margin-top: 14px;
+}
+
+/* =========================================================
+   BUTTONS AND FOOTER
+========================================================= */
+
+.request-detail-btn {
+  height: 32px;
+  padding: 0 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  cursor: pointer;
+}
+
+.request-detail-btn:hover:not(:disabled) {
+  border-color: var(--accent-line);
+}
+
+.request-detail-btn:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.request-detail-btn.is-primary {
+  border-color: var(--accent);
+
+  background: var(--accent);
+  color: #ffffff;
+
+  font-weight: 600;
+}
+
+.request-detail-btn.is-primary:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.request-detail-btn.is-primary:disabled {
+  border-color: var(--border);
+
+  background: var(--surface-secondary);
+  color: var(--text-muted);
+}
+
+.request-detail-btn.is-danger {
+  border-color: var(--danger);
+
+  background: var(--danger);
+  color: #ffffff;
+
+  font-weight: 600;
+}
+
+.request-detail-quiet {
+  padding: 2px 6px;
+
+  border: 1px solid transparent;
+  border-radius: 4px;
+
+  background: transparent;
+  color: var(--accent-line);
+
+  font: inherit;
+  font-size: var(--size-small);
+
+  cursor: pointer;
+}
+
+.request-detail-quiet:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.request-detail-quiet.is-danger {
+  color: var(--danger);
+}
+
+.request-detail-quiet.is-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+
+  background: var(--danger-soft);
+}
+
+.request-detail-confirm {
+  color: var(--danger);
+
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+
+.request-detail-foot {
+  position: sticky;
+  bottom: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  margin: 0 -20px;
+  padding: 12px 20px;
+
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+
+  background: var(--surface);
+}
+
+.request-detail-foot .request-detail-note {
+  margin: 0;
+}
+
+.request-detail-foot-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-left: auto;
+}
+
+.request-detail-dirty {
+  color: var(--warning);
+
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .request-detail {
+    padding: 14px 14px 0;
+  }
+
+  .request-detail-foot {
+    margin: 0 -14px;
+    padding: 12px 14px;
+  }
+}

@@ -1,184 +1,462 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
+/* =========================================================
+   CONTENEDOR PRINCIPAL
+========================================================= */
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+.app-container {
   display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
-}
-
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
+  min-height: 100vh;
   width: 100%;
+  overflow-x: hidden;
 
-  &::before,
-  &::after {
-    content: '';
+  color-scheme: light;
+  /* =========================================================
+    MODO CLARO
+  ========================================================= */
+  --background: #f5f7fa;
+  --surface: #ffffff;
+  --surface-secondary: #f8fafc;
+  --field: #eef2f7;
+
+  --text: #26364d;
+  --text-secondary: #68758a;
+  --text-muted: #8994a5;
+
+  --border: #e1e6ec;
+  --border-light: #edf0f4;
+
+  /* Un solo azul de acción y uno de líneas y foco. */
+  --accent: #12559b;
+  --accent-hover: #0e4682;
+  --accent-line: #356fa8;
+  --accent-soft: #eaf1f9;
+
+  /* El rosa del logo, para lo que marca en qué subsistema se está. */
+  --brand: #b0005f;
+  --brand-hover: #94004f;
+  --brand-line: #f4a3cf;
+  --brand-soft: #fdf1f7;
+  --brand-soft-hover: #f9dfec;
+  --brand-border: #f0c4db;
+
+  /* Semánticos: ámbar avisa, rojo es error, verde es terminado. */
+  --warning: #b45309;
+  --warning-soft: #fdf4e7;
+  --danger: #b42318;
+  --danger-soft: #fdf0ef;
+  --success: #15803d;
+  --success-soft: #eef7f0;
+
+  /* Piso legible de tamaños. */
+  --size-caps: 11px;
+  --size-small: 12px;
+  --size-body: 13px;
+
+  background-color: var(--background);
+  color: var(--text);
+
+  /*VARIABLES PARA LA SIDEBAR*/
+  --sidebar-background: #081a2e;
+  --sidebar-text: #ffffff;
+  --sidebar-text-muted: #8290a1;
+  --sidebar-hover: #102844;
+  --sidebar-border: rgba(255, 255, 255, 0.05);
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* =========================================================
+   MODO OSCURO
+========================================================= */
+
+.app-container.dark-mode {
+  color-scheme: dark;
+
+  /* Tres pasos: suelo, superficies y campos. */
+  --background: #18212e;
+  --surface: #253244;
+  --surface-secondary: #1f2937;
+  --field: #2c3a4e;
+
+  --text: #f3f4f6;
+  --text-secondary: #d0d8e2;
+  --text-muted: #aab6c5;
+
+  --border: #41506a;
+  --border-light: #35425a;
+
+  --accent: #3b82d6;
+  --accent-hover: #5295e4;
+  --accent-line: #5b8dc4;
+  --accent-soft: #223449;
+
+  --brand: #b0005f;
+  --brand-hover: #c81a75;
+  --brand-line: #7a2a55;
+  --brand-soft: #33202b;
+  --brand-soft-hover: #432a38;
+  --brand-border: #5c3249;
+
+  --warning: #e0a35c;
+  --warning-soft: #352a1c;
+  --danger: #e8837a;
+  --danger-soft: #3a2422;
+  --success: #6cc38b;
+  --success-soft: #1d3326;
+
+  /*SIDEBAR*/
+  --sidebar-background: #0b1220;
+  --sidebar-text: #f3f4f6;
+  --sidebar-text-muted: #8d99aa;
+  --sidebar-hover: #172235;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+
+}
+
+/* =========================================================
+   CONTENIDO PRINCIPAL
+========================================================= */
+
+.main-content {
+  font-family: "Poppins", sans-serif;
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+
+  padding: 35px 32px 48px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  color: var(--text);
+  background-color: var(--background);
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.main-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+
+  border-bottom: 1px solid var(--border);
+
+  background-color: var(--background);
+  color: var(--text);
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.main-header-text {
+  min-width: 0;
+}
+
+.main-group {
+  margin: 0 0 2px;
+
+  color: var(--text-muted);
+
+  font-size: var(--size-caps);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.main-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  margin: 0 0 6px;
+  padding: 2px 0;
+
+  border: 0;
+
+  background: transparent;
+  color: var(--accent);
+
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 500;
+
+  cursor: pointer;
+}
+
+.main-back:hover {
+  text-decoration: underline;
+}
+
+.main-back:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+
+.main-title {
+  margin: 0;
+
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.main-description {
+  margin: 4px 0 0;
+  max-width: 68ch;
+
+  color: var(--text-secondary);
+
+  font-size: var(--size-body);
+  line-height: 1.45;
+}
+
+/* =========================================================
+   TEMA
+========================================================= */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Interruptor entre Coordinación y Fotografía. Solo acomodo: el diseño lo revisa quien lleva el CSS. */
+/* El interruptor de subsistemas: botones unidos en una sola pieza. El elegido va lleno del rosa del
+   logo; los demás se aclaran al pasar el ratón. Crece solo si se agrega un subsistema. */
+.mode-switch {
+  display: inline-flex;
+
+  overflow: hidden;
+
+  border: 1px solid var(--brand-border);
+  border-radius: 8px;
+
+  background: var(--brand-soft);
+}
+
+.mode-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  height: 38px;
+  padding: 0 20px;
+
+  border: 0;
+  border-left: 1px solid var(--brand-border);
+
+  background: var(--brand-soft);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 500;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mode-switch-btn:first-child {
+  border-left: 0;
+}
+
+.mode-switch-icon {
+  font-size: 16px;
+}
+
+.mode-switch-btn:hover:not(.active) {
+  background: var(--brand-soft-hover);
+}
+
+.mode-switch-btn.active {
+  border-left-color: var(--brand);
+
+  background: var(--brand);
+  color: #ffffff;
+
+  font-weight: 600;
+
+  cursor: default;
+}
+
+.mode-switch-btn.active + .mode-switch-btn {
+  border-left-color: var(--brand);
+}
+
+.mode-switch-btn:focus-visible {
+  position: relative;
+
+  outline: 2px solid var(--brand-line);
+  outline-offset: -2px;
+}
+
+/* En pantallas angostas quedan solo los iconos; el nombre sigue para el lector de pantalla. */
+@media (max-width: 700px) {
+  .mode-switch-btn span {
     position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+
+    width: 1px;
+    height: 1px;
+
+    overflow: hidden;
+
+    clip: rect(0 0 0 0);
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .mode-switch-btn {
+    padding: 0 10px;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+}
+
+.theme-toggle {
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+  color: var(--text);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  overflow: hidden;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.3s ease;
+}
+
+.theme-toggle:hover {
+  background-color: var(--surface);
+}
+
+.theme-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 24px;
+
+  transition:
+    transform 0.4s ease,
+    opacity 0.25s ease;
+}
+
+.theme-toggle:hover .theme-icon {
+  transform: rotate(25deg) scale(1.1);
+}
+
+.theme-toggle:active .theme-icon {
+  transform: rotate(180deg) scale(0.7);
+}
+
+/* =========================================================
+   BOOTING
+========================================================= */
+
+.app-booting {
+  padding: 40px;
+
+  color: var(--text-muted);
+
+  font-family: "Poppins", sans-serif;
+}
+
+/* =========================================================
+   TITULOS
+========================================================= */
+
+.app-container h1 {
+  color: var(--text);
+
+  transition: color 0.3s ease;
+}
+/* Printing a screen («Calendario», «Cronograma»): only the screen, its title and the page
+   content, landscape, without the sidebar or the controls marked print-hide. */
+@page {
+  size: landscape;
+  margin: 10mm;
+}
+
+@media print {
+  .sidebar,
+  .header-actions,
+  .main-description,
+  .print-hide {
+    display: none !important;
   }
+
+  #root > * {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .app-container,
+  .main-content {
+    display: block;
+
+    min-height: 0;
+    padding: 0;
+
+    overflow: visible;
+  }
+}
+
+/* =========================================================
+   URGENCIA
+   La urgencia en palabras: Alta en rojo, Media en ámbar, Baja callada (RF-FLW-08).
+========================================================= */
+
+.urgency-tag {
+  font-size: var(--size-small);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.urgency-tag.is-alta {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.urgency-tag.is-media {
+  color: var(--warning);
+}
+
+.urgency-select {
+  min-height: 32px;
+  padding: 0 8px;
+
+  border: 1px solid var(--border);
+  border-radius: 6px;
+
+  background: var(--field);
+  color: var(--text);
+
+  font: inherit;
+  font-size: var(--size-body);
 }
